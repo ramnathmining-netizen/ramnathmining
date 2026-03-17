@@ -1,0 +1,42 @@
+interface NavbarProps {
+  username: string;
+  onMenuClick?: () => void; // optional, kept for compatibility
+}
+
+export default function Navbar({ username, onMenuClick }: NavbarProps) {
+  return (
+    <div style={{
+      height: 56,
+      background: "#ffffff",
+      borderBottom: "1px solid #e9ecef",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: "0 24px",
+      flexShrink: 0,
+    }}>
+      {/* Hamburger */}
+      <button onClick={onMenuClick} style={{ display:"flex", flexDirection:"column", justifyContent:"center", alignItems:"center", gap:5, width:40, height:40, background:"#f8f9fa", border:"1px solid #dee2e6", borderRadius:8, cursor:"pointer", flexShrink:0 }}>
+        <span style={{ display:"block", width:18, height:2, background:"#5e72e4", borderRadius:2 }} />
+        <span style={{ display:"block", width:18, height:2, background:"#5e72e4", borderRadius:2 }} />
+        <span style={{ display:"block", width:12, height:2, background:"#5e72e4", borderRadius:2 }} />
+      </button>
+
+      {/* Brand */}
+      <span style={{ color: "#5e72e4", fontWeight: 900, fontSize: 15, textTransform: "uppercase", letterSpacing: 3 }}>
+        Ramnath Mining — Gate Control
+      </span>
+
+      {/* User badge */}
+      <div style={{
+        background: "#f8f9fa", border: "1px solid #dee2e6", borderRadius: 10,
+        padding: "6px 16px", display: "flex", alignItems: "center", gap: 8,
+      }}>
+        <span style={{ fontSize: 16 }}>👤</span>
+        <span style={{ color: "#525f7f", fontWeight: 700, fontSize: 14, textTransform: "uppercase", letterSpacing: 1 }}>
+          {username}
+        </span>
+      </div>
+    </div>
+  );
+}

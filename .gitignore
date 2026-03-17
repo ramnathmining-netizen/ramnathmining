@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+venv_anpr/
+.env
+
+# Logs and temp files
+*.log
+temp_backups/
+raw_logs*.txt
+waha_*.txt
+
+# Node/Vite (Frontend)
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Other
+temp_slip_*.pdf
+*.docx

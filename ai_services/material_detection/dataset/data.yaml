@@ -1,0 +1,12 @@
+path: F:/minin_ai_system/ai_services/material_detection/dataset
+
+train: train/images
+val: valid/images
+
+
+names:
+  0: Asphalt
+  1: Gravel
+  2: Sand
+  3: Temporary Soil
+ 

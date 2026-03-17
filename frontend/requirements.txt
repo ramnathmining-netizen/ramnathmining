@@ -1,0 +1,23 @@
+tesseract
+import cv2
+import easyocr
+from ultralytics import YOLO
+python 3.11.7
+import re
+import numpy as np
+import io
+
+
+
+[14:33, 31/1/2026] Prerana Gupta: python3 -m venv venv_anpr
+[14:34, 31/1/2026] Prerana Gupta: pip install google-genai ultralytics opencv-python fastapi uvicorn python-multipart
+[14:35, 31/1/2026] Prerana Gupta: .\venv_anpr\Scripts\Activate.ps1
+[14:36, 31/1/2026] Prerana Gupta: pip install google-genai ultralytics opencv-python fastapi uvicorn python-multipart
+pip install roboflow
+pip install fastapi uvicorn
+enter materials in materials table
+uvicorn material_service:app --reload
+npm install -D tailwindcss postcss autoprefixer
+npm install @tailwindcss/postcss
+.
+https://chatgpt.com/s/t_6988a3deb24481919bcab041f2e5b9f5
