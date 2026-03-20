@@ -6,7 +6,7 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 load_dotenv()
 
 # Read from .env, fallback to previous hardcoded for safety
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:user@localhost/mining_db")
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:user@localhost:5432/mining_db")
 
 # Fix for SQLAlchemy connecting to Render/Supabase postgres DBs
 if DATABASE_URL.startswith("postgres://"):

@@ -33,7 +33,7 @@ export default function Receipt({ slipData, onClose }: ReceiptProps) {
   useEffect(() => {
     const tyres = slipData.number_of_tyres;
     if (!tyres) return;
-    fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/material/royalty-rates`)
+    fetch(`${import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`}/material/royalty-rates`)
       .then(r => r.json())
       .then((rates: any[]) => {
         const materialMatch = rates.find(r =>
@@ -91,7 +91,7 @@ export default function Receipt({ slipData, onClose }: ReceiptProps) {
     
     try {
       // 1. Save slip details
-      await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/transactions/${slipData.transaction_id}/slip-details`, {
+      await fetch(`${import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`}/transactions/${slipData.transaction_id}/slip-details`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -421,7 +421,7 @@ export default function Receipt({ slipData, onClose }: ReceiptProps) {
               onClick={async () => {
                 setSendingMsg(true);
                 try {
-                  await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/notify/slip-whatsapp`, {
+                  await fetch(`${import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`}/notify/slip-whatsapp`, {
                     method:  "POST",
                     headers: { "Content-Type": "application/json" },
                     body:    JSON.stringify({ transaction_id: slipData.transaction_id }),

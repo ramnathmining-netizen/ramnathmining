@@ -10,3 +10,6 @@ ultralytics
 opencv-python-headless
 roboflow
 pydantic==2.12.5
+fpdf2
+requests
+supabase
