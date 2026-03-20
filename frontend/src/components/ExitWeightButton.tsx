@@ -9,7 +9,7 @@ export default function ExitWeightButton({ transactionId, onSuccess }: Props) {
   const captureExitWeight = async () => {
     try {
       const res = await fetch(
-        `http://127.0.0.1:8000/weighbridge/record?transaction_id=${transactionId}&mode=EXIT`,
+        `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/weighbridge/record?transaction_id=${transactionId}&mode=EXIT`,
         {
           method: "POST",
           headers: {

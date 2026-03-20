@@ -15,7 +15,7 @@ interface RoyaltyRate {
 
 const TYRE_COUNTS = [6, 10, 12, 14];
 
-const API = "http://127.0.0.1:8000";
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 export default function RateManager() {
   const [materials, setMaterials] = useState<Material[]>([]);

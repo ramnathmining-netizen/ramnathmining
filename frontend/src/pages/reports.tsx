@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 
 
-const API = "http://127.0.0.1:8000";
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const EXPORT_COLS = ["date","vehicle_number","transporter","owner_name","mobile","royalty_number","royalty_weight","net_weight_kg","material","material_rate","total_amount","lease","site","payment_status"];
 const EXPORT_HDRS = ["Date","Vehicle No","Transporter","Owner Name","Mobile","Royalty No","Royalty Wt(kg)","Net Wt(kg)","Material","Rate/kg","Amount","Lease","Site","Status"];

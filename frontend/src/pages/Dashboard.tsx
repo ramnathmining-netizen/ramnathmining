@@ -12,7 +12,7 @@ export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardPro
 
   const fetchTransactions = useCallback(async () => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/transactions");
+      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/transactions`);
       if (!res.ok) throw new Error("Backend Offline");
       const data = await res.json();
       setTransactions(data);
@@ -30,7 +30,7 @@ export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardPro
   useEffect(() => {
     const poll = async () => {
       try {
-        const res  = await fetch("http://127.0.0.1:8000/anpr/unregistered/latest");
+        const res  = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/anpr/unregistered/latest`);
         const data = await res.json();
         if (data.status === "UNREGISTERED" && data.plate_number) {
           setUnregPopup({ plate: data.plate_number });
@@ -43,7 +43,7 @@ export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardPro
 
   const handleSkip = async (plate: string) => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/anpr/entry-skip", {
+      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/anpr/entry-skip`, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
         body:    JSON.stringify({ plate_number: plate }),

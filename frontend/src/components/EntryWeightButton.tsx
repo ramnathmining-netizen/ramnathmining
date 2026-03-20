@@ -9,7 +9,7 @@ export default function EntryWeightButton({ transactionId, onSuccess }: Props) {
   const captureEntryWeight = async () => {
     try {
       const res = await fetch(
-        `http://127.0.0.1:8000/weighbridge/record?transaction_id=${transactionId}&mode=ENTRY`,
+        `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/weighbridge/record?transaction_id=${transactionId}&mode=ENTRY`,
         {
           method: "POST",
           headers: {
