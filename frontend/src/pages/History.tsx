@@ -68,7 +68,7 @@ export default function History() {
       {/* ── Search Box ── */}
       <div className="bg-white p-10 rounded-[40px] border-4 border-gray-200 shadow-2xl">
         <h1 className="text-5xl font-black text-gray-800 uppercase tracking-tighter mb-2">Vehicle History</h1>
-        <p className="text-blue-500 font-black uppercase tracking-[0.3em] text-lg mb-10">
+        <p className="text-red-700 font-black uppercase tracking-[0.3em] text-lg mb-10">
           Full Trip Log by Plate Number
         </p>
 
@@ -79,12 +79,12 @@ export default function History() {
             onChange={(e) => setSearchPlate(e.target.value.toUpperCase())}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
             placeholder="GJ16XX0000"
-            className="flex-1 bg-gray-100 border-4 border-gray-200 rounded-3xl px-8 py-6 text-4xl font-black text-gray-800 outline-none focus:border-blue-400 transition-all uppercase tracking-widest font-mono"
+            className="flex-1 bg-gray-100 border-4 border-gray-200 rounded-3xl px-8 py-6 text-4xl font-black text-gray-800 outline-none focus:border-red-600 transition-all uppercase tracking-widest font-mono"
           />
           <button
             onClick={handleSearch}
             disabled={isLoading || !searchPlate.trim()}
-            className="bg-blue-500 hover:bg-blue-400 disabled:opacity-40 text-white text-2xl font-black px-12 py-6 rounded-3xl uppercase shadow-2xl transition-all active:scale-95 border-b-8 border-blue-600"
+            className="bg-red-700 hover:bg-red-600 disabled:opacity-40 text-white text-2xl font-black px-12 py-6 rounded-3xl uppercase shadow-2xl transition-all active:scale-95 border-b-8 border-red-800"
           >
             {isLoading ? "Searching..." : "Search"}
           </button>
@@ -100,7 +100,7 @@ export default function History() {
 
       {/* ── Vehicle Info Card ── */}
       {vehicleInfo && (
-        <div className="bg-white p-10 rounded-3xl border-4 border-blue-400/30 shadow-2xl">
+        <div className="bg-white p-10 rounded-3xl border-4 border-red-600/30 shadow-2xl">
           <div className="flex flex-col md:flex-row md:items-center gap-8">
             {/* Plate */}
             <div className="bg-white text-slate-900 px-10 py-6 rounded-2xl shadow-xl border-4 border-slate-900 text-center min-w-[220px]">
@@ -116,7 +116,7 @@ export default function History() {
               </div>
               <div>
                 <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Transporter</p>
-                <p className="text-xl font-black text-blue-500 uppercase">{vehicleInfo.transporter_name || "—"}</p>
+                <p className="text-xl font-black text-red-700 uppercase">{vehicleInfo.transporter_name || "—"}</p>
               </div>
               <div>
                 <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Mobile</p>
@@ -124,7 +124,7 @@ export default function History() {
               </div>
               <div>
                 <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Tyres</p>
-                <p className="text-xl font-black text-blue-400">{vehicleInfo.number_of_tyres ?? "—"}</p>
+                <p className="text-xl font-black text-red-600">{vehicleInfo.number_of_tyres ?? "—"}</p>
               </div>
             </div>
           </div>
@@ -134,14 +134,14 @@ export default function History() {
       {/* ── Stats ── */}
       {trips.length > 0 && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white border-t-8 border-blue-500 p-8 rounded-2xl shadow-xl border border-gray-200">
+          <div className="bg-white border-t-8 border-red-700 p-8 rounded-2xl shadow-xl border border-gray-200">
             <p className="text-gray-400 text-xs font-black uppercase tracking-[0.4em] mb-2">Total Trips</p>
             <p className="text-6xl font-mono font-black text-gray-800">{trips.length.toString().padStart(2, "0")}</p>
           </div>
           <div className="bg-white border-t-8 border-green-500 p-8 rounded-2xl shadow-xl border border-gray-200">
             <p className="text-gray-400 text-xs font-black uppercase tracking-[0.4em] mb-2">Total Tonnage</p>
             <div className="flex items-baseline gap-2">
-              <p className="text-6xl font-mono font-black text-gray-800">{(totalNetWeight / 1000).toFixed(1)}</p>
+              <p className="text-6xl font-mono font-black text-gray-800">{(totalNetWeight).toFixed(1)}</p>
               <span className="text-green-500 font-black text-xl uppercase">T</span>
             </div>
           </div>
@@ -167,7 +167,7 @@ export default function History() {
             <span className="text-gray-700 font-black text-xl uppercase tracking-widest">
               Trip History
             </span>
-            <span className="bg-white px-5 py-2 rounded-full text-blue-500 font-mono font-black border border-gray-200">
+            <span className="bg-white px-5 py-2 rounded-full text-red-700 font-mono font-black border border-gray-200">
               {trips.length} trips
             </span>
           </div>
@@ -193,21 +193,21 @@ export default function History() {
                   </td></tr>
                 ) : (
                   trips.map((t) => (
-                    <tr key={t.transaction_id} className="hover:bg-blue-50/40 transition-all">
-                      <td className="px-8 py-6 font-mono font-black text-blue-500 text-lg">
+                    <tr key={t.transaction_id} className="hover:bg-red-50/40 transition-all">
+                      <td className="px-8 py-6 font-mono font-black text-red-700 text-lg">
                         #{t.transaction_id?.toString().padStart(3, "0")}
                       </td>
                       <td className="px-8 py-6 font-mono text-gray-400 text-sm">
                         {t.entry_time ? new Date(t.entry_time).toLocaleString() : "—"}
                       </td>
                       <td className="px-8 py-6 font-mono text-gray-400 text-sm">
-                        {t.exit_time ? new Date(t.exit_time).toLocaleString() : <span className="text-blue-400 font-black">In Yard</span>}
+                        {t.exit_time ? new Date(t.exit_time).toLocaleString() : <span className="text-red-600 font-black">In Yard</span>}
                       </td>
-                      <td className="px-8 py-6 text-blue-500 font-bold uppercase">
+                      <td className="px-8 py-6 text-red-700 font-bold uppercase">
                         {t.material_type ?? t.material_name ?? "—"}
                       </td>
                       <td className="px-8 py-6 text-right font-mono text-green-400 font-black text-lg">
-                        {t.net_weight ? (t.net_weight / 1000).toFixed(3) : "—"}
+                        {t.net_weight ? (t.net_weight).toFixed(3) : "—"}
                       </td>
                       <td className="px-8 py-6 text-right font-mono text-orange-400 font-black text-lg">
                         {t.total_amount ? `₹${t.total_amount.toLocaleString("en-IN")}` : "—"}
@@ -220,7 +220,7 @@ export default function History() {
                         ) : <span className="text-gray-300">—</span>}
                       </td>
                       <td className="px-8 py-6 text-center">
-                        <span className={`px-4 py-2 rounded-xl text-sm font-black uppercase border ${t.status === "COMPLETED" ? "bg-green-500/10 text-green-500 border-green-500/20" : "bg-blue-500/10 text-blue-400 border-blue-500/20"}`}>
+                        <span className={`px-4 py-2 rounded-xl text-sm font-black uppercase border ${t.status === "COMPLETED" ? "bg-green-500/10 text-green-500 border-green-500/20" : "bg-red-700/10 text-red-600 border-red-700/20"}`}>
                           {t.status}
                         </span>
                       </td>

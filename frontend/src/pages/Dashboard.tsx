@@ -4,11 +4,29 @@ import EntryForm from "../components/EntryForm";
 interface DashboardProps {
   setSlipData: (data: any) => void;
   onRegisterPlate?: (plate: string) => void;
+  onViewPending?: () => void;
 }
 
-export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardProps) {
+export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending }: DashboardProps) {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [unregPopup,   setUnregPopup]   = useState<{plate:string}|null>(null);
+  const [pendingCount, setPendingCount] = useState<number>(0);
+
+  const fetchPendingCount = useCallback(async () => {
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/reports/pending`);
+      if (res.ok) {
+        const data = await res.json();
+        setPendingCount(data.summary?.total_pending || 0);
+      }
+    } catch (e) {}
+  }, []);
+
+  useEffect(() => {
+    fetchPendingCount();
+    const interval = setInterval(fetchPendingCount, 15000);
+    return () => clearInterval(interval);
+  }, [fetchPendingCount]);
 
   const fetchTransactions = useCallback(async () => {
     try {
@@ -50,8 +68,6 @@ export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardPro
       });
       if (res.ok) {
         const data = await res.json();
-        // Open Receipt so user can enter weighing_charge
-        setSlipData({ ...data, is_registered: false, truck_type: "NOT REGISTERED" });
       }
       fetchTransactions();
     } catch (e) {
@@ -68,13 +84,13 @@ export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardPro
         <div style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,0.82)",display:"flex",alignItems:"center",justifyContent:"center"}}>
           <div style={{background:"#ffffff",border:"1px solid #e9ecef",borderRadius:20,padding:40,minWidth:420,boxShadow:"0 15px 35px rgba(50,50,93,.1),0 5px 15px rgba(0,0,0,.07)",textAlign:"center"}}>
             <div style={{fontSize:52,marginBottom:12}}>🚨</div>
-            <div style={{color:"#5e72e4",fontSize:20,fontWeight:900,textTransform:"uppercase",letterSpacing:2,marginBottom:8}}>New Vehicle Arrived</div>
+            <div style={{color:"#af2830",fontSize:20,fontWeight:900,textTransform:"uppercase",letterSpacing:2,marginBottom:8}}>New Vehicle Arrived</div>
             <div style={{color:"#32325d",fontSize:28,fontWeight:900,fontFamily:"monospace",letterSpacing:4,marginBottom:10}}>{unregPopup.plate}</div>
             <div style={{color:"#8898aa",fontSize:15,fontWeight:600,marginBottom:28}}>This vehicle is not registered in the fleet.<br/>Do you want to register it or allow entry?</div>
             <div style={{display:"flex",gap:16,justifyContent:"center"}}>
               <button
                 onClick={() => { onRegisterPlate?.(unregPopup.plate); setUnregPopup(null); }}
-                style={{padding:"14px 28px",borderRadius:12,background:"#5e72e4",border:"none",color:"#ffffff",fontSize:16,fontWeight:900,cursor:"pointer",textTransform:"uppercase"}}>
+                style={{padding:"14px 28px",borderRadius:12,background:"#af2830",border:"none",color:"#ffffff",fontSize:16,fontWeight:900,cursor:"pointer",textTransform:"uppercase"}}>
                 ✅ Register
               </button>
               <button
@@ -100,15 +116,18 @@ export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardPro
           <h4 className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-4">Total Tonnage</h4>
           <div className="flex items-baseline gap-4">
             <p className="text-7xl font-mono font-black text-gray-800 leading-none">
-              {(transactions.reduce((acc, t) => acc + (t.net_weight || 0), 0) / 1000).toFixed(1)}
+              {(transactions.reduce((acc, t) => acc + (t.net_weight || 0), 0)).toFixed(1)}
             </p>
             <span className="text-green-500 text-3xl font-black uppercase">Tons</span>
           </div>
         </div>
 
-        <div className="bg-white border-t-8 border-blue-500 p-10 rounded-2xl shadow-md border border-gray-200">
-          <h4 className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-4">Efficiency</h4>
-          <p className="text-7xl font-mono font-black text-gray-800 leading-none">92%</p>
+        <div 
+           className="bg-white border-t-8 border-red-500 p-10 rounded-2xl shadow-md border border-gray-200 cursor-pointer hover:bg-red-50 transition-colors"
+           onClick={() => onViewPending && onViewPending()}
+        >
+          <h4 className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-4">Pending Payments</h4>
+          <p className="text-7xl font-mono font-black text-red-500 leading-none">{pendingCount}</p>
         </div>
       </div>
 
@@ -116,9 +135,9 @@ export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardPro
       <div className="bg-white rounded-2xl overflow-hidden pb-20" style={{boxShadow:"0 15px 35px rgba(50,50,93,.1),0 5px 15px rgba(0,0,0,.07)"}}>
         <div className="bg-white px-12 py-6 border-b border-gray-100 flex justify-between items-center">
           <span className="text-gray-700 font-bold text-xl uppercase tracking-widest">Live Traffic Monitor</span>
-          <div className="flex items-center gap-4 bg-blue-50 px-6 py-3 rounded-full border border-blue-100">
-            <span className="animate-pulse h-4 w-4 rounded-full bg-blue-500"></span>
-            <span className="text-blue-500 font-mono text-base uppercase font-bold tracking-[0.2em]">Vision_Active</span>
+          <div className="flex items-center gap-4 bg-red-50 px-6 py-3 rounded-full border border-red-100">
+            <span className="animate-pulse h-4 w-4 rounded-full bg-red-700"></span>
+            <span className="text-red-700 font-mono text-base uppercase font-bold tracking-[0.2em]">Vision_Active</span>
           </div>
         </div>
 
@@ -140,10 +159,10 @@ export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardPro
             </thead>
             <tbody className="divide-y divide-gray-100">
               {transactions.map((t) => (
-                <tr key={t.transaction_id} className="hover:bg-blue-50/30 transition-all">
+                <tr key={t.transaction_id} className="hover:bg-red-50/30 transition-all">
 
                   {/* TXN ID */}
-                  <td className="px-6 py-8 font-mono text-blue-500 text-lg font-bold">
+                  <td className="px-6 py-8 font-mono text-red-700 text-lg font-bold">
                     #{t.transaction_id.toString().padStart(3,'0')}
                   </td>
 
@@ -158,14 +177,14 @@ export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardPro
                     <div className="text-sm font-bold text-gray-600 font-mono">
                       {t.entry_time ? new Date(t.entry_time).toLocaleDateString('en-IN') : "—"}
                     </div>
-                    <div className="text-sm text-blue-400 font-bold font-mono mt-1">
+                    <div className="text-sm text-red-600 font-bold font-mono mt-1">
                       {t.entry_time ? new Date(t.entry_time).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : "—"}
                     </div>
                   </td>
 
                   {/* IN WT / OUT WT */}
                   <td className="px-6 py-8 text-center font-mono font-black">
-                    <div className="text-blue-400 text-lg">{t.entry_weight ?? "—"}</div>
+                    <div className="text-red-600 text-lg">{t.entry_weight ?? "—"}</div>
                     <div className="text-purple-400 text-lg mt-1">{t.exit_weight ?? "—"}</div>
                   </td>
 
@@ -190,7 +209,7 @@ export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardPro
                   {/* AMOUNT */}
                   <td className="px-6 py-8 text-center">
                     <div className="text-green-600 font-black font-mono text-lg">
-                      {t.total_amount ? `₹${Number(t.total_amount).toLocaleString('en-IN')}` : "—"}
+                      {t.total_amount_final ? `₹${Number(t.total_amount_final).toLocaleString('en-IN')}` : t.total_amount ? `₹${Number(t.total_amount).toLocaleString('en-IN')}` : "—"}
                     </div>
                     <div className="text-xs text-gray-400 font-black uppercase mt-1">{t.payment_status || ""}</div>
                   </td>
@@ -200,7 +219,7 @@ export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardPro
                     <span className={`px-5 py-2 rounded-full text-sm font-black uppercase border-2 inline-block ${
                       t.status === 'COMPLETED'
                       ? 'bg-green-500/10 text-green-500 border-green-500/30'
-                      : 'bg-blue-500/10 text-blue-400 border-blue-500/30'
+                      : 'bg-red-700/10 text-red-600 border-red-700/30'
                     }`}>
                       {t.status}
                     </span>
@@ -213,7 +232,7 @@ export default function Dashboard({ setSlipData, onRegisterPlate }: DashboardPro
                         onClick={() => setSlipData(t)}
                         className="bg-yellow-500 hover:bg-yellow-400 text-slate-950 text-base font-black py-4 px-8 rounded-2xl uppercase transition-all shadow-xl active:scale-95 border-b-4 border-yellow-700 whitespace-nowrap"
                       >
-                        🔁 Reprint
+                        🔁 Print
                       </button>
                     )}
                   </td>

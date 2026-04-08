@@ -8,12 +8,12 @@ interface Material {
 
 interface RoyaltyRate {
   id: number;
-  material_id: number;
+  material_id: number | null;
   tyre_count: number;
   rate_per_kg: number;
 }
 
-const TYRE_COUNTS = [6, 10, 12, 14];
+
 
 const API = import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`;
 
@@ -28,6 +28,12 @@ export default function RateManager() {
   const [editName,  setEditName]  = useState("");
   const [newName,   setNewName]   = useState("");
   const [newRate,   setNewRate]   = useState("");
+
+  const [newRoyaltyMat,   setNewRoyaltyMat]   = useState("");
+  const [newRoyaltyTyres, setNewRoyaltyTyres] = useState("");
+  const [newRoyaltyRateAmt, setNewRoyaltyRateAmt] = useState("");
+  const [addingRoyalty,   setAddingRoyalty]   = useState(false);
+
   const [adding,    setAdding]    = useState(false);
   const [saving,    setSaving]    = useState(false);
   const [toast,     setToast]     = useState<{msg:string; ok:boolean}|null>(null);
@@ -60,7 +66,7 @@ export default function RateManager() {
     return r ? r.rate_per_kg : null;
   };
 
-  const saveRoyaltyRate = async (material_id: number, tyre_count: number, value: string) => {
+  const saveRoyaltyRate = async (material_id: number | null, tyre_count: number, value: string) => {
     const key = `${material_id}_${tyre_count}`;
     if (!value.trim()) return;
     setRoyaltySaving(key);
@@ -109,9 +115,33 @@ export default function RateManager() {
     } catch { showToast("Delete failed", false); }
   };
 
+  const addRoyaltyRateEntry = async () => {
+    if (!newRoyaltyMat) { showToast("Select a material", false); return; }
+    if (!newRoyaltyTyres) { showToast("Enter number of tyres", false); return; }
+    if (!newRoyaltyRateAmt) { showToast("Enter royalty rate per tonne", false); return; }
+    setAddingRoyalty(true);
+    try {
+      await saveRoyaltyRate(parseInt(newRoyaltyMat), parseInt(newRoyaltyTyres), newRoyaltyRateAmt);
+      setNewRoyaltyMat("");
+      setNewRoyaltyTyres("");
+      setNewRoyaltyRateAmt("");
+    } finally {
+      setAddingRoyalty(false);
+    }
+  };
+
+  const deleteRoyaltyRate = async (id: number) => {
+    if (!confirm(`Delete this royalty rate?`)) return;
+    try {
+      await fetch(`${API}/material/royalty-rates/${id}`, { method: "DELETE" });
+      showToast("Royalty rate deleted");
+      loadRoyaltyRates();
+    } catch { showToast("Delete failed", false); }
+  };
+
   const addMaterial = async () => {
     if (!newName.trim()) { showToast("Enter material name", false); return; }
-    if (!newRate)        { showToast("Enter rate per kg",   false); return; }
+    if (!newRate)        { showToast("Enter rate per tonne",   false); return; }
     setAdding(true);
     try {
       const res = await fetch(`${API}/material`, {
@@ -127,7 +157,7 @@ export default function RateManager() {
     finally { setAdding(false); }
   };
 
-  const inp = { background:"#f6f9fc", border:"1px solid #dee2e6", borderRadius:12, padding:"14px 18px", color:"#32325d", fontSize:18, fontWeight:700, outline:"none", fontFamily:"inherit", boxSizing:"border-box" };
+  const inp = { background:"#f6f9fc", border:"1px solid #dee2e6", borderRadius:12, padding:"14px 18px", color:"#32325d", fontSize:18, fontWeight:700, outline:"none", fontFamily:"inherit", boxSizing:"border-box" as const };
   const lbl = { display:"block", color:"#8898aa", fontSize:15, fontWeight:800, textTransform:"uppercase", letterSpacing:2, marginBottom:8 };
 
   return (
@@ -147,37 +177,37 @@ export default function RateManager() {
           <p style={{ color:"#8898aa", fontSize:16, fontWeight:600, marginTop:6 }}>Connected to live database — edits apply instantly to billing</p>
         </div>
         <div style={{ background:"rgba(234,179,8,0.1)", border:"1px solid rgba(234,179,8,0.3)", padding:"12px 22px", borderRadius:14 }}>
-          <span style={{ color:"#5e72e4", fontSize:17, fontWeight:900 }}>💰 INR — ₹ per kg</span>
+          <span style={{ color:"#af2830", fontSize:17, fontWeight:900 }}>💰 INR — ₹ per tonne</span>
         </div>
       </div>
 
       {/* Add new */}
-      <div style={{ background:"#32325d", borderRadius:18, border:"1px solid #e9ecef", overflow:"hidden" }}>
+      <div style={{ background:"#ffffff", borderRadius:18, border:"1px solid #e9ecef", overflow:"hidden", boxShadow:"0 5px 15px rgba(0,0,0,.05)" }}>
         <div style={{ padding:"18px 24px", borderBottom:"1px solid #e9ecef", background:"#f6f9fc" }}>
-          <span style={{ color:"#5e72e4", fontSize:20, fontWeight:900, textTransform:"uppercase" }}>➕ Add New Material</span>
+          <span style={{ color:"#af2830", fontSize:20, fontWeight:900, textTransform:"uppercase" }}>➕ Add New Material</span>
         </div>
         <div style={{ padding:24, display:"grid", gridTemplateColumns:"1fr 1fr auto", gap:20, alignItems:"flex-end" }}>
           <div>
             <label style={lbl}>Material Name</label>
             <input style={{ ...inp, width:"100%" }} type="text" value={newName}
               onChange={e => setNewName(e.target.value)} placeholder="e.g. Crushed Stone"
-              onFocus={e=>(e.target.style.borderColor="#5e72e4")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
+              onFocus={e=>(e.target.style.borderColor="#af2830")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
           </div>
           <div>
-            <label style={lbl}>Rate per kg (₹)</label>
+            <label style={lbl}>Rate per tonne (₹)</label>
             <input style={{ ...inp, width:"100%" }} type="number" step="0.01" value={newRate}
-              onChange={e => setNewRate(e.target.value)} placeholder="e.g. 0.45"
-              onFocus={e=>(e.target.style.borderColor="#5e72e4")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
+              onChange={e => setNewRate(e.target.value)} placeholder="e.g. 450"
+              onFocus={e=>(e.target.style.borderColor="#af2830")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
           </div>
           <button onClick={addMaterial} disabled={adding}
-            style={{ padding:"14px 28px", borderRadius:12, background: adding?"#3d56c0":"#5e72e4", border:"none", color:"#f6f9fc", fontSize:17, fontWeight:900, cursor:"pointer", textTransform:"uppercase", opacity: adding?0.7:1 }}>
+            style={{ padding:"14px 28px", borderRadius:12, background: adding?"#fca5a5":"#af2830", border:"none", color:"#ffffff", fontSize:17, fontWeight:900, cursor:"pointer", textTransform:"uppercase", opacity: adding?0.7:1 }}>
             {adding ? "Adding…" : "Add Material"}
           </button>
         </div>
       </div>
 
       {/* Table */}
-      <div style={{ background:"#32325d", borderRadius:18, border:"1px solid #e9ecef", overflow:"hidden" }}>
+      <div style={{ background:"#ffffff", borderRadius:18, border:"1px solid #e9ecef", overflow:"hidden", boxShadow:"0 5px 15px rgba(0,0,0,.05)" }}>
         <div style={{ padding:"18px 24px", borderBottom:"1px solid #e9ecef", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
           <span style={{ color:"#32325d", fontSize:22, fontWeight:900, textTransform:"uppercase" }}>All Material Rates</span>
           <span style={{ color:"#8898aa", fontSize:17, fontWeight:700 }}>{materials.length} materials in DB</span>
@@ -190,50 +220,46 @@ export default function RateManager() {
             <table style={{ width:"100%", borderCollapse:"collapse" }}>
               <thead>
                 <tr>
-                  {[["#","left"],["Material Name","left"],["Rate / kg","center"],["Rate / tonne","center"],["Actions","right"]].map(([h,a])=>(
+                  {[
+                    ["#","left"],
+                    ["Material Name","left"],
+                    ["Rate / tonne","center"],
+                    ["Actions","right"]
+                  ].map(([h,a])=>(
                     <th key={h} style={{ padding:"16px 22px", color:"#8898aa", fontSize:15, fontWeight:800, textTransform:"uppercase", letterSpacing:2, textAlign:a as any, background:"#f8f9fa", borderBottom:"1px solid #e9ecef" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {materials.length === 0 && (
-                  <tr><td colSpan={5} style={{ padding:48, textAlign:"center", color:"#e9ecef", fontSize:18, fontWeight:700 }}>No materials yet. Add one above.</td></tr>
+                  <tr><td colSpan={4} style={{ padding:48, textAlign:"center", color:"#e9ecef", fontSize:18, fontWeight:700 }}>No materials yet. Add one above.</td></tr>
                 )}
                 {materials.map((m, i) => {
-                  const bg = i%2===0?"#32325d":"#f8f9fc";
+                  const bg = i%2===0?"#ffffff":"#f8f9fc";
                   return (
                     <tr key={m.material_id} style={{ background:bg, borderTop:"1px solid #e9ecef" }}
-                      onMouseEnter={e=>(e.currentTarget.style.background="#eef2ff")}
+                      onMouseEnter={e=>(e.currentTarget.style.background="#fef2f2")}
                       onMouseLeave={e=>(e.currentTarget.style.background=bg)}>
 
-                      <td style={{ padding:"18px 22px", color:"#5e72e4", fontSize:18, fontWeight:900, fontFamily:"monospace" }}>
+                      <td style={{ padding:"18px 22px", color:"#af2830", fontSize:18, fontWeight:900, fontFamily:"monospace" }}>
                         {String(m.material_id).padStart(2,"0")}
                       </td>
 
                       <td style={{ padding:"18px 22px" }}>
-                        {editId===m.material_id ? (
-                          <input style={{ ...inp, width:220 }} value={editName} onChange={e=>setEditName(e.target.value)}
-                            onFocus={f=>(f.target.style.borderColor="#5e72e4")} onBlur={f=>(f.target.style.borderColor="#8898aa")} />
-                        ) : (
-                          <span style={{ color:"#32325d", fontSize:20, fontWeight:800, textTransform:"uppercase" }}>{m.material_name}</span>
-                        )}
+                        <span style={{ color:"#32325d", fontSize:20, fontWeight:800, textTransform:"uppercase" }}>{m.material_name}</span>
                       </td>
 
                       <td style={{ padding:"18px 22px", textAlign:"center" }}>
                         {editId===m.material_id ? (
                           <input style={{ ...inp, width:130, textAlign:"center" }} type="number" step="0.01" value={editRate}
                             onChange={e=>setEditRate(e.target.value)}
-                            onFocus={f=>(f.target.style.borderColor="#5e72e4")} onBlur={f=>(f.target.style.borderColor="#8898aa")} />
+                            onFocus={f=>(f.target.style.borderColor="#af2830")} onBlur={f=>(f.target.style.borderColor="#8898aa")} />
                         ) : (
-                          <span style={{ color:"#4ade80", fontSize:22, fontWeight:900, fontFamily:"monospace" }}>₹ {m.rate_per_kg}</span>
+                          <span style={{ color:"#4ade80", fontSize:22, fontWeight:900, fontFamily:"monospace" }}>₹ {(m.rate_per_kg).toLocaleString("en-IN")}</span>
                         )}
                       </td>
 
-                      <td style={{ padding:"18px 22px", textAlign:"center" }}>
-                        <span style={{ color:"#60a5fa", fontSize:20, fontWeight:900, fontFamily:"monospace" }}>
-                          ₹ {(m.rate_per_kg * 1000).toLocaleString("en-IN")}
-                        </span>
-                      </td>
+
 
                       <td style={{ padding:"18px 22px", textAlign:"right" }}>
                         <div style={{ display:"flex", justifyContent:"flex-end", gap:10 }}>
@@ -270,72 +296,112 @@ export default function RateManager() {
           </div>
         )}
       </div>
-      {/* Royalty Rates Grid */}
-      <div style={{ background:"#ffffff", borderRadius:18, border:"1px solid #e9ecef", overflow:"hidden", boxShadow:"0 15px 35px rgba(50,50,93,.05),0 5px 15px rgba(0,0,0,.05)" }}>
-        <div style={{ padding:"18px 24px", borderBottom:"1px solid #e9ecef", background:"#f6f9fc", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-          <span style={{ color:"#5e72e4", fontSize:20, fontWeight:900, textTransform:"uppercase" }}>📋 Royalty Rates by Material &amp; Tyres</span>
-          <span style={{ color:"#8898aa", fontSize:15, fontWeight:700 }}>₹ per kg — auto-applied on slip save</span>
+
+      {/* Royalty Rates Flat Table & Add Form */}
+      <div style={{ background:"#ffffff", borderRadius:18, border:"1px solid #e9ecef", overflow:"hidden", boxShadow:"0 5px 15px rgba(0,0,0,.05)" }}>
+        <div style={{ padding:"18px 24px", borderBottom:"1px solid #e9ecef", display:"flex", alignItems:"center", justifyContent:"space-between", background:"#f6f9fc" }}>
+          <span style={{ color:"#32325d", fontSize:22, fontWeight:900, textTransform:"uppercase" }}>👑 Royalty Rates List</span>
+          <span style={{ color:"#8898aa", fontSize:17, fontWeight:700 }}>{royaltyRates.length} royalty rates in DB</span>
         </div>
-        <div style={{ overflowX:"auto", padding:24 }}>
+
+        {/* Add new royalty rate form */}
+        <div style={{ padding:24, display:"grid", gridTemplateColumns:"1fr 1fr 1fr auto", gap:20, alignItems:"flex-end", borderBottom:"1px solid #e9ecef" }}>
+          <div>
+            <label style={lbl}>Material</label>
+            <select style={{ ...inp, width:"100%" }} value={newRoyaltyMat} onChange={e => setNewRoyaltyMat(e.target.value)}>
+              <option value="">-- Select Material --</option>
+              {materials.map(m => (
+                <option key={m.material_id} value={m.material_id}>{m.material_name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label style={lbl}>Tyres (e.g. 6, 10)</label>
+            <input style={{ ...inp, width:"100%" }} type="number" value={newRoyaltyTyres} onChange={e => setNewRoyaltyTyres(e.target.value)} placeholder="10" />
+          </div>
+          <div>
+            <label style={lbl}>Rate per tonne (₹)</label>
+            <input style={{ ...inp, width:"100%" }} type="number" step="0.01" value={newRoyaltyRateAmt} onChange={e => setNewRoyaltyRateAmt(e.target.value)} placeholder="300" />
+          </div>
+          <button onClick={addRoyaltyRateEntry} disabled={addingRoyalty}
+            style={{ padding:"14px 28px", borderRadius:12, background: addingRoyalty?"#fca5a5":"#af2830", border:"none", color:"#ffffff", fontSize:17, fontWeight:900, cursor:"pointer", textTransform:"uppercase" }}>
+            {addingRoyalty ? "Adding…" : "Add Rate"}
+          </button>
+        </div>
+
+        {/* Royalty data table */}
+        <div style={{ overflowX:"auto" }}>
           <table style={{ width:"100%", borderCollapse:"collapse" }}>
             <thead>
               <tr>
-                <th style={{ padding:"12px 18px", color:"#8898aa", fontSize:15, fontWeight:800, textTransform:"uppercase", letterSpacing:2, textAlign:"left", background:"#f8f9fa", borderBottom:"1px solid #e9ecef", whiteSpace:"nowrap" }}>Material</th>
-                {TYRE_COUNTS.map(t => (
-                  <th key={t} style={{ padding:"12px 18px", color:"#5e72e4", fontSize:15, fontWeight:800, textTransform:"uppercase", letterSpacing:2, textAlign:"center", background:"#f8f9fa", borderBottom:"1px solid #e9ecef", whiteSpace:"nowrap" }}>{t} Tyres</th>
+                {[
+                  ["ID","left"],
+                  ["Material Name","left"],
+                  ["Tyres","center"],
+                  ["Rate / tonne","center"],
+                  ["Actions","right"]
+                ].map(([h,a])=>(
+                  <th key={h} style={{ padding:"16px 22px", color:"#8898aa", fontSize:15, fontWeight:800, textTransform:"uppercase", letterSpacing:2, textAlign:a as any, background:"#f8f9fa", borderBottom:"1px solid #e9ecef" }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {materials.length === 0 && (
-                <tr><td colSpan={5} style={{ padding:40, textAlign:"center", color:"#8898aa", fontSize:16, fontWeight:700 }}>Add materials above first</td></tr>
+              {royaltyRates.length === 0 && (
+                <tr><td colSpan={5} style={{ padding:48, textAlign:"center", color:"#e9ecef", fontSize:18, fontWeight:700 }}>No royalty rates yet. Add one above.</td></tr>
               )}
-              {materials.map((m, i) => {
-                const bg = i%2===0?"#ffffff":"#f8fafc";
+              {royaltyRates.map((r, i) => {
+                const bg = i%2===0?"#ffffff":"#f8f9fc";
+                const materialName = materials.find(m => m.material_id === r.material_id)?.material_name || `Unknown (${r.material_id})`;
+                const key = `${r.material_id}_${r.tyre_count}`;
+                const isEditing = key in royaltyEdit;
+                const isSaving = royaltySaving === key;
                 return (
-                  <tr key={m.material_id} style={{ background:bg, borderTop:"1px solid #e9ecef" }}>
-                    <td style={{ padding:"14px 18px", color:"#32325d", fontSize:18, fontWeight:800, textTransform:"uppercase" }}>{m.material_name}</td>
-                    {TYRE_COUNTS.map(tyre => {
-                      const key = `${m.material_id}_${tyre}`;
-                      const saved = getRoyaltyRate(m.material_id, tyre);
-                      const isEditing = key in royaltyEdit;
-                      const isSaving = royaltySaving === key;
-                      return (
-                        <td key={tyre} style={{ padding:"10px 18px", textAlign:"center" }}>
-                          {isEditing ? (
-                            <div style={{ display:"flex", gap:6, justifyContent:"center", alignItems:"center" }}>
-                              <input
-                                type="number" step="0.01"
-                                value={royaltyEdit[key]}
-                                onChange={e => setRoyaltyEdit(prev => ({ ...prev, [key]: e.target.value }))}
-                                style={{ width:90, background:"#ffffff", border:"1px solid #5e72e4", borderRadius:8, padding:"8px 10px", color:"#32325d", fontSize:16, fontWeight:700, outline:"none", textAlign:"center", fontFamily:"inherit" }}
-                                onKeyDown={e => { if (e.key==="Enter") saveRoyaltyRate(m.material_id, tyre, royaltyEdit[key]); if (e.key==="Escape") setRoyaltyEdit(prev => { const n={...prev}; delete n[key]; return n; }); }}
-                                autoFocus
-                              />
-                              <button onClick={() => saveRoyaltyRate(m.material_id, tyre, royaltyEdit[key])} disabled={isSaving}
-                                style={{ padding:"8px 12px", borderRadius:8, background:"#16a34a", border:"none", color:"#ffffff", fontSize:14, fontWeight:800, cursor:"pointer" }}>
-                                {isSaving ? "…" : "✓"}
-                              </button>
-                              <button onClick={() => setRoyaltyEdit(prev => { const n={...prev}; delete n[key]; return n; })}
-                                style={{ padding:"8px 10px", borderRadius:8, background:"#e9ecef", border:"none", color:"#525f7f", fontSize:14, fontWeight:800, cursor:"pointer" }}>
-                                ✕
-                              </button>
-                            </div>
-                          ) : (
-                            <div
-                              onClick={() => setRoyaltyEdit(prev => ({ ...prev, [key]: saved !== null ? String(saved) : "" }))}
-                              style={{ cursor:"pointer", padding:"8px 12px", borderRadius:8, border:"1px dashed #dee2e6", display:"inline-block", minWidth:80 }}
-                              title="Click to edit"
-                            >
-                              {saved !== null
-                                ? <span style={{ color:"#4ade80", fontSize:17, fontWeight:900, fontFamily:"monospace" }}>₹ {saved}</span>
-                                : <span style={{ color:"#cbd5e1", fontSize:14, fontWeight:700 }}>— set —</span>
-                              }
-                            </div>
-                          )}
-                        </td>
-                      );
-                    })}
+                  <tr key={r.id} style={{ background:bg, borderTop:"1px solid #e9ecef" }}>
+                    <td style={{ padding:"18px 22px", color:"#af2830", fontSize:16, fontWeight:900, fontFamily:"monospace" }}>{r.id}</td>
+                    <td style={{ padding:"18px 22px", color:"#32325d", fontSize:18, fontWeight:800, textTransform:"uppercase" }}>{materialName}</td>
+                    <td style={{ padding:"18px 22px", textAlign:"center", fontSize:18, fontWeight:800, color:"#525f7f" }}>{r.tyre_count}</td>
+                    <td style={{ padding:"18px 22px", textAlign:"center" }}>
+                      {isEditing ? (
+                        <div style={{ display:"flex", gap:6, justifyContent:"center", alignItems:"center" }}>
+                          <input
+                            type="number" step="0.01"
+                            value={royaltyEdit[key]}
+                            onChange={e => setRoyaltyEdit(prev => ({ ...prev, [key]: e.target.value }))}
+                            style={{ width:100, background:"#ffffff", border:"1px solid #af2830", borderRadius:8, padding:"8px 10px", color:"#32325d", fontSize:16, fontWeight:700, outline:"none", textAlign:"center", fontFamily:"inherit" }}
+                            onKeyDown={e => { if (e.key==="Enter") saveRoyaltyRate(r.material_id, r.tyre_count, royaltyEdit[key]); if (e.key==="Escape") setRoyaltyEdit(prev => { const n={...prev}; delete n[key]; return n; }); }}
+                            autoFocus
+                          />
+                          <button onClick={() => saveRoyaltyRate(r.material_id, r.tyre_count, royaltyEdit[key])} disabled={isSaving}
+                            style={{ padding:"8px 12px", borderRadius:8, background:"#16a34a", border:"none", color:"#ffffff", fontSize:14, fontWeight:800, cursor:"pointer" }}>
+                            {isSaving ? "…" : "✓"}
+                          </button>
+                          <button onClick={() => setRoyaltyEdit(prev => { const n={...prev}; delete n[key]; return n; })}
+                            style={{ padding:"8px 10px", borderRadius:8, background:"#e9ecef", border:"none", color:"#525f7f", fontSize:14, fontWeight:800, cursor:"pointer" }}>
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <span onClick={() => setRoyaltyEdit(prev => ({ ...prev, [key]: String(r.rate_per_kg) }))}
+                          style={{ cursor:"pointer", color:"#4ade80", fontSize:20, fontWeight:900, fontFamily:"monospace", borderBottom:"1px dashed #4ade80" }}
+                          title="Click to edit">
+                          ₹ {(r.rate_per_kg).toLocaleString("en-IN")}
+                        </span>
+                      )}
+                    </td>
+                    <td style={{ padding:"18px 22px", textAlign:"right" }}>
+                      <div style={{ display:"flex", justifyContent:"flex-end", gap:8 }}>
+                        {!isEditing && (
+                          <button onClick={() => setRoyaltyEdit(prev => ({ ...prev, [key]: String(r.rate_per_kg) }))}
+                            style={{ padding:"8px 12px", borderRadius:8, background:"#e9ecef", border:"none", color:"#525f7f", fontSize:14, fontWeight:800, cursor:"pointer" }}>
+                            ✏️ Edit
+                          </button>
+                        )}
+                        <button onClick={() => deleteRoyaltyRate(r.id)}
+                          style={{ padding:"8px 12px", borderRadius:8, background:"transparent", border:"1px solid #ef4444", color:"#f87171", fontSize:14, fontWeight:800, cursor:"pointer" }}>
+                          🗑️
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 );
               })}

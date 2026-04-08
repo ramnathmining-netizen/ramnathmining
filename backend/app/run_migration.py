@@ -33,7 +33,9 @@ ALTER TABLE transactions
     ADD COLUMN IF NOT EXISTS royalty_number      VARCHAR(100),
     ADD COLUMN IF NOT EXISTS royalty_weight      FLOAT,
     ADD COLUMN IF NOT EXISTS destination_place   VARCHAR(150),
-    ADD COLUMN IF NOT EXISTS lease_name          VARCHAR(150);
+    ADD COLUMN IF NOT EXISTS lease_name          VARCHAR(150),
+    ADD COLUMN IF NOT EXISTS plate_number        VARCHAR(50),
+    ADD COLUMN IF NOT EXISTS exit_material_id    INTEGER;
 """
 
 def run():

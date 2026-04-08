@@ -1,0 +1,37 @@
+﻿node.exe : Retrieving 
+projectΓÇª
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" "C:\U
+sers\prerana\AppData\Roamin 
+...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo          
+    : NotSpecified: (Retri  
+  eving projectΓÇª:String   
+ ) [], RemoteException
+    + FullyQualifiedErrorId 
+    : NativeCommandError
+ 
+Deploying prernagupta2487-89
+45s-projects/frontend
+Uploading 
+[--------------------] 
+(0.0B/882B)
+Uploading 
+[====================] 
+(882.0B/882B)
+Inspect: https://vercel.com/
+prernagupta2487-8945s-projec
+ts/frontend/DNCAJCBsVNqXt17J
+5c4W5aqQdx3f [3s]
+Production: https://frontend
+-4yu3d4s06-prernagupta2487-8
+945s-projects.vercel.app 
+[3s]
+Building...
+Error: Unexpected error. 
+Please try again later. ()
+https://frontend-4yu3d4s06-prernagupta2487-8945s-projects.vercel.app

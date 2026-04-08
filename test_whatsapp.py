@@ -4,13 +4,13 @@ WAHA_URL = "http://localhost:3000"
 WAHA_API_KEY = "ramnath123"
 
 # Replace this with your actual phone number, including the country code (e.g., 91 followed by 10 digits)
-PHONE_NUMBER = "919876543210" 
+PHONE_NUMBER = "919558820625" 
 
 def test_waha_message():
     chat_id = f"{PHONE_NUMBER}@c.us"
     payload = {
         "chatId": chat_id,
-        "text": "Hello from WAHA! The integration is working perfectly. 🎉",
+        "text": "RECEIPT SUMMARY:\nVehicle: TEST NO\nNet Wt: 25.4 tonne\nTotal: Rs.3000\n\n(Note: PDF attachment cannot be sent via the free WAHA version, but the system accurately sent this summary text instead!)",
         "session": "default"
     }
 

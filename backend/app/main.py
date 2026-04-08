@@ -191,7 +191,7 @@ def read_transactions(
         ).first()
         result.append(schemas.TransactionResponse(
             transaction_id      = txn.transaction_id,
-            plate_number        = vehicle.plate_number      if vehicle else None,
+            plate_number        = vehicle.plate_number      if vehicle else getattr(txn, "plate_number", None),
             transporter_name    = vehicle.transporter_name  if vehicle else None,
             owner_name          = vehicle.owner_name        if vehicle else None,
             owner_mobile        = vehicle.owner_mobile      if vehicle else None,
@@ -204,6 +204,7 @@ def read_transactions(
             exit_material_type  = getattr(txn, "exit_material_type",  None),
             rate_per_kg         = txn.rate_per_kg,
             total_amount        = txn.total_amount,
+            total_amount_final  = getattr(txn, "total_amount_final", None),
             payment_mode        = txn.payment_mode,
             payment_status      = txn.payment_status,
             entry_time          = txn.entry_time.strftime("%Y-%m-%dT%H:%M:%S") if txn.entry_time else None,
@@ -217,8 +218,8 @@ def read_transactions(
             royalty_amount      = float(txn.royalty_amount)  if getattr(txn, "royalty_amount",  None) else None,
             driver_amount       = float(txn.driver_amount)   if getattr(txn, "driver_amount",   None) else None,
             weighing_charge     = float(txn.weighing_charge) if getattr(txn, "weighing_charge", None) else None,
-            truck_type          = getattr(txn, "truck_type", "REGISTERED"),
-            is_registered       = getattr(vehicle, "is_registered", True) if vehicle else True,
+            truck_type          = getattr(txn, "truck_type", "REGISTERED") if vehicle else "NOT REGISTERED",
+            is_registered       = getattr(vehicle, "is_registered", True) if vehicle else False,
             number_of_tyres     = vehicle.number_of_tyres if vehicle else None,
         ))
     return result
@@ -325,7 +326,8 @@ def _slip_msg(txn, vehicle) -> str:
     date   = txn.exit_time.strftime("%d/%m/%Y %H:%M") if txn.exit_time else "-"
     return (
         f"Ramnath Mining - Weighment Slip\n"
-        f"RST#{str(txn.transaction_id).zfill(4)} | {date}\n"
+        f"Slip No : {str(txn.transaction_id).zfill(4)} | {date}\n"
+        f"RST No  : {txn.rst_number or '-'}\n"
         f"Vehicle : {vehicle.plate_number if vehicle else '-'}\n"
         f"Material: {txn.material_type or '-'}\n"
         f"Net Wt  : {net_kg:,.0f} kg\n"
@@ -346,11 +348,12 @@ def _generate_slip_pdf(txn, vehicle) -> str:
     net_kg = abs(txn.net_weight) if txn.net_weight else 0
     amt = f"Rs.{txn.total_amount:,.2f}" if txn.total_amount else "Pending"
     
-    pdf.cell(100, 10, txt=f"RST Number: {str(txn.transaction_id).zfill(4)}", ln=False)
+    pdf.cell(100, 10, txt=f"Slip No: {str(txn.transaction_id).zfill(4)}", ln=False)
     pdf.cell(100, 10, txt=f"Date: {date}", ln=True)
-    pdf.cell(100, 10, txt=f"Vehicle No: {vehicle.plate_number if vehicle else '-'}", ln=False)
-    pdf.cell(100, 10, txt=f"Material: {txn.material_type or '-'}", ln=True)
-    pdf.cell(100, 10, txt=f"Net Weight: {net_kg:,.0f} kg", ln=False)
+    pdf.cell(100, 10, txt=f"RST No: {txn.rst_number or '-'}", ln=False)
+    pdf.cell(100, 10, txt=f"Vehicle No: {vehicle.plate_number if vehicle else '-'}", ln=True)
+    pdf.cell(100, 10, txt=f"Material: {txn.material_type or '-'}", ln=False)
+    pdf.cell(100, 10, txt=f"Net Weight: {net_kg:,.0f} kg", ln=True)
     pdf.cell(100, 10, txt=f"Amount: {amt}", ln=True)
     pdf.cell(100, 10, txt=f"Payment Mode: {txn.payment_mode or '-'}", ln=False)
     pdf.cell(100, 10, txt=f"Destination: {txn.destination_place or '-'}", ln=True)
@@ -417,6 +420,9 @@ class SlipDetails(BaseModel):
     royalty_amount:    Optional[float] = None
     rate_per_kg:       Optional[float] = None
     total_amount:      Optional[float] = None
+    total_amount_final:Optional[float] = None
+    exit_material_id:  Optional[int]   = None
+    lease_name:        Optional[str]   = "ramnath"
 
 @app.patch("/transactions/{transaction_id}/slip-details")
 def save_slip_details(transaction_id: int, data: SlipDetails, db: Session = Depends(get_db)):
@@ -425,6 +431,11 @@ def save_slip_details(transaction_id: int, data: SlipDetails, db: Session = Depe
     ).first()
     if not txn:
         raise HTTPException(status_code=404, detail="Transaction not found")
+    
+    vehicle = db.query(models.Vehicle).filter(models.Vehicle.vehicle_id == txn.vehicle_id).first()
+    if vehicle and vehicle.number_of_tyres is not None:
+        txn.truck_type = str(vehicle.number_of_tyres)
+        
     if data.royalty_number    is not None: txn.royalty_number    = data.royalty_number
     if data.royalty_weight    is not None: txn.royalty_weight    = data.royalty_weight
     if data.destination_place is not None: txn.destination_place = data.destination_place
@@ -435,25 +446,11 @@ def save_slip_details(transaction_id: int, data: SlipDetails, db: Session = Depe
     if data.weighing_charge   is not None: setattr(txn, "weighing_charge", data.weighing_charge)
     if data.rate_per_kg       is not None: txn.rate_per_kg  = data.rate_per_kg
     if data.total_amount      is not None: txn.total_amount = data.total_amount
-
-    # ── Always recalculate royalty on backend from royalty_rates table ──────
-    vehicle    = db.query(models.Vehicle).filter(models.Vehicle.vehicle_id == txn.vehicle_id).first()
-    tyre_count = vehicle.number_of_tyres if vehicle else None
-    mat        = db.query(models.Material).filter(models.Material.material_name == txn.material_type).first() if txn.material_type else None
-    royalty_wt = data.royalty_weight if data.royalty_weight is not None else getattr(txn, "royalty_weight", None)
-    if mat and tyre_count:
-        rr = db.query(models.RoyaltyRate).filter(
-            models.RoyaltyRate.material_id == mat.material_id,
-            models.RoyaltyRate.tyre_count  == tyre_count,
-        ).first()
-        if rr:
-            setattr(txn, "royalty_rate", rr.rate_per_kg)
-            if royalty_wt:
-                setattr(txn, "royalty_amount", round(rr.rate_per_kg * royalty_wt, 2))
-    else:
-        # No DB rate found — save user-entered values
-        if data.royalty_rate   is not None: setattr(txn, "royalty_rate",   data.royalty_rate)
-        if data.royalty_amount is not None: setattr(txn, "royalty_amount", data.royalty_amount)
+    if data.total_amount_final is not None: txn.total_amount_final = data.total_amount_final
+    if data.exit_material_id  is not None: txn.exit_material_id = data.exit_material_id
+    if data.lease_name        is not None: txn.lease_name   = data.lease_name
+    if data.royalty_rate      is not None: txn.royalty_rate = data.royalty_rate
+    if data.royalty_amount    is not None: txn.royalty_amount = data.royalty_amount
 
     db.commit()
     return {"status": "saved", "transaction_id": transaction_id}
@@ -481,15 +478,7 @@ def notify_whatsapp(req: SMSRequest, db: Session = Depends(get_db)):
     if not ok:
         raise HTTPException(status_code=502, detail="WhatsApp text send failed")
         
-    try:
-        pdf_path = _generate_slip_pdf(txn, vehicle)
-        ok_pdf = _send_whatsapp_pdf_waha(mobile, pdf_path)
-        if os.path.exists(pdf_path):
-            os.remove(pdf_path)
-        if not ok_pdf:
-            print("❌ Failed to send PDF, but text was sent.")
-    except Exception as e:
-        print(f"❌ Error generating/sending PDF: {e}")
+    # PDF generation / sending removed per user request
         
     return {"status": "whatsapp_sent", "to": mobile}
 

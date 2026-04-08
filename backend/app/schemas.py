@@ -114,8 +114,10 @@ class TransactionResponse(BaseModel):
     material_type:       Optional[str]   = None
     entry_material_type: Optional[str]   = None
     exit_material_type:  Optional[str]   = None
+    exit_material_id:    Optional[int]   = None
     rate_per_kg:         Optional[float] = None
     total_amount:        Optional[float] = None
+    total_amount_final:  Optional[float] = None
     payment_mode:        Optional[str]   = None
     payment_status:      Optional[str]   = None
     entry_time:          Optional[str]   = None

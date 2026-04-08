@@ -30,7 +30,7 @@ export default function Transactions() {
 
   if (loading) return (
     <div className="flex items-center justify-center py-32 gap-4">
-      <div className="w-10 h-10 border-4 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
+      <div className="w-10 h-10 border-4 border-red-600 border-t-transparent rounded-full animate-spin"></div>
       <span className="text-gray-400 font-black uppercase text-xl tracking-widest">Loading transactions...</span>
     </div>
   );
@@ -48,11 +48,11 @@ export default function Transactions() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-5xl font-black text-gray-800 uppercase tracking-tighter">Transactions</h1>
-          <p className="text-blue-500 font-black uppercase tracking-[0.3em] text-lg mt-1">
+          <p className="text-red-700 font-black uppercase tracking-[0.3em] text-lg mt-1">
             All Records — mining_db
           </p>
         </div>
-        <span className="bg-white px-6 py-3 rounded-full text-blue-500 font-mono font-black border border-gray-200 text-lg">
+        <span className="bg-white px-6 py-3 rounded-full text-red-700 font-mono font-black border border-gray-200 text-lg">
           {transactions.length.toString().padStart(3, "0")} Records
         </span>
       </div>
@@ -80,8 +80,8 @@ export default function Transactions() {
                 </td></tr>
               ) : (
                 transactions.map((t) => (
-                  <tr key={t.transaction_id} className="hover:bg-blue-50/40 transition-all">
-                    <td className="px-8 py-6 font-mono font-black text-blue-500 text-lg">
+                  <tr key={t.transaction_id} className="hover:bg-red-50/40 transition-all">
+                    <td className="px-8 py-6 font-mono font-black text-red-700 text-lg">
                       #{t.transaction_id?.toString().padStart(3, "0")}
                     </td>
                     <td className="px-8 py-6">
@@ -90,8 +90,8 @@ export default function Transactions() {
                         <div className="text-gray-400 text-sm font-bold uppercase mt-1">{t.transporter_name}</div>
                       )}
                     </td>
-                    <td className="px-8 py-6 text-blue-400 font-bold uppercase text-lg">{getMaterial(t)}</td>
-                    <td className="px-8 py-6 text-right font-mono text-blue-400 text-lg">
+                    <td className="px-8 py-6 text-red-600 font-bold uppercase text-lg">{getMaterial(t)}</td>
+                    <td className="px-8 py-6 text-right font-mono text-red-600 text-lg">
                       {t.entry_weight ? t.entry_weight.toLocaleString() : "—"}
                     </td>
                     <td className="px-8 py-6 text-right font-mono text-purple-400 text-lg">
@@ -107,7 +107,7 @@ export default function Transactions() {
                       <span className={`px-4 py-2 rounded-xl text-sm font-black uppercase border ${
                         t.status === "COMPLETED"
                           ? "bg-green-500/10 text-green-500 border-green-500/20"
-                          : "bg-blue-500/10 text-blue-400 border-blue-500/20"
+                          : "bg-red-700/10 text-red-600 border-red-700/20"
                       }`}>
                         {t.status}
                       </span>

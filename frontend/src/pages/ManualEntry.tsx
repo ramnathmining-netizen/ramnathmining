@@ -107,7 +107,7 @@ export default function ManualEntry() {
         <div style={{ padding:"20px 24px", borderBottom:"1px solid #e9ecef", background:"#f6f9fc", display:"flex", alignItems:"center", gap:14 }}>
           <span style={{ fontSize:24 }}>🚛</span>
           <div>
-            <div style={{ color:"#5e72e4", fontSize:20, fontWeight:900, textTransform:"uppercase" }}>New Manual Transaction</div>
+            <div style={{ color:"#af2830", fontSize:20, fontWeight:900, textTransform:"uppercase" }}>New Manual Transaction</div>
             <div style={{ color:"#8898aa", fontSize:15, fontWeight:600, marginTop:2 }}>Creates an entry in the transactions table — same as camera detection</div>
           </div>
         </div>
@@ -115,11 +115,11 @@ export default function ManualEntry() {
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr auto", gap:22, alignItems:"flex-end" }}>
 
             <div>
-              <label style={lbl}>Vehicle Plate Number <span style={{ color:"#5e72e4" }}>*</span></label>
+              <label style={lbl}>Vehicle Plate Number <span style={{ color:"#af2830" }}>*</span></label>
               <input style={{ ...inp, letterSpacing:3, textTransform:"uppercase" }} type="text"
                 value={plate} placeholder="GJ 16 AB 1234"
                 onChange={e=>setPlate(e.target.value.toUpperCase())}
-                onFocus={e=>(e.target.style.borderColor="#5e72e4")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
+                onFocus={e=>(e.target.style.borderColor="#af2830")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
               <p style={{ color:"#8898aa", fontSize:14, marginTop:6 }}>If vehicle is unregistered it will be auto-created</p>
             </div>
 
@@ -135,7 +135,7 @@ export default function ManualEntry() {
             </div>
 
             <button onClick={handleCreate} disabled={creating}
-              style={{ padding:"14px 28px", borderRadius:12, background:creating?"#3d56c0":"#5e72e4", border:"none", color:"#f6f9fc", fontSize:18, fontWeight:900, cursor:"pointer", textTransform:"uppercase", opacity:creating?0.7:1, whiteSpace:"nowrap" }}>
+              style={{ padding:"14px 28px", borderRadius:12, background:creating?"#3d56c0":"#af2830", border:"none", color:"#f6f9fc", fontSize:18, fontWeight:900, cursor:"pointer", textTransform:"uppercase", opacity:creating?0.7:1, whiteSpace:"nowrap" }}>
               {creating?"Creating…":"➕ Create Entry"}
             </button>
           </div>
@@ -149,7 +149,7 @@ export default function ManualEntry() {
             ].map(({icon,title,desc})=>(
               <div key={title} style={{ background:"rgba(94,114,228,0.06)", border:"1px solid rgba(94,114,228,0.2)", borderRadius:14, padding:"16px 18px" }}>
                 <div style={{ fontSize:22, marginBottom:8 }}>{icon}</div>
-                <div style={{ color:"#5e72e4", fontSize:16, fontWeight:900, textTransform:"uppercase", marginBottom:4 }}>{title}</div>
+                <div style={{ color:"#af2830", fontSize:16, fontWeight:900, textTransform:"uppercase", marginBottom:4 }}>{title}</div>
                 <div style={{ color:"#8898aa", fontSize:15, fontWeight:600, lineHeight:1.5 }}>{desc}</div>
               </div>
             ))}
@@ -190,7 +190,7 @@ export default function ManualEntry() {
             </div>
 
             <div>
-              <label style={lbl}>New Value <span style={{ color:"#5e72e4" }}>*</span></label>
+              <label style={lbl}>New Value <span style={{ color:"#af2830" }}>*</span></label>
               {overrideField==="material" ? (
                 <select style={sel} value={overrideValue} onChange={e=>setOverrideValue(e.target.value)}>
                   <option value="">— Select material —</option>
@@ -239,15 +239,15 @@ export default function ManualEntry() {
                   <tr key={t.transaction_id} style={{ background:bg, borderTop:"1px solid #e9ecef" }}
                     onMouseEnter={e=>(e.currentTarget.style.background="#eef2ff")}
                     onMouseLeave={e=>(e.currentTarget.style.background=bg)}>
-                    <td style={{ padding:"16px 20px", color:"#5e72e4", fontSize:18, fontWeight:900, fontFamily:"monospace" }}>#{String(t.transaction_id).padStart(3,"0")}</td>
+                    <td style={{ padding:"16px 20px", color:"#af2830", fontSize:18, fontWeight:900, fontFamily:"monospace" }}>#{String(t.transaction_id).padStart(3,"0")}</td>
                     <td style={{ padding:"16px 20px", color:"#32325d", fontSize:19, fontWeight:800, fontFamily:"monospace", textTransform:"uppercase" }}>{t.plate_number||t.vehicle_number||"—"}</td>
                     <td style={{ padding:"16px 20px" }}>
                       {t.material_type ? (
-                        <span style={{ color:"#5e72e4", fontSize:15, fontWeight:800, textTransform:"uppercase", background:"rgba(94,114,228,0.1)", border:"1px solid rgba(94,114,228,0.25)", padding:"4px 12px", borderRadius:7 }}>{t.material_type}</span>
+                        <span style={{ color:"#af2830", fontSize:15, fontWeight:800, textTransform:"uppercase", background:"rgba(94,114,228,0.1)", border:"1px solid rgba(94,114,228,0.25)", padding:"4px 12px", borderRadius:7 }}>{t.material_type}</span>
                       ) : <span style={{ color:"#8898aa", fontSize:15 }}>Not set</span>}
                     </td>
-                    <td style={{ padding:"16px 20px", textAlign:"center", color:"#60a5fa", fontSize:17, fontWeight:900, fontFamily:"monospace" }}>{t.entry_weight ? `${t.entry_weight} kg` : "—"}</td>
-                    <td style={{ padding:"16px 20px", textAlign:"center", color:"#c084fc", fontSize:17, fontWeight:900, fontFamily:"monospace" }}>{t.exit_weight  ? `${t.exit_weight} kg`  : "—"}</td>
+                    <td style={{ padding:"16px 20px", textAlign:"center", color:"#60a5fa", fontSize:17, fontWeight:900, fontFamily:"monospace" }}>{t.entry_weight ? `${t.entry_weight} tonne` : "—"}</td>
+                    <td style={{ padding:"16px 20px", textAlign:"center", color:"#c084fc", fontSize:17, fontWeight:900, fontFamily:"monospace" }}>{t.exit_weight  ? `${t.exit_weight} tonne`  : "—"}</td>
                     <td style={{ padding:"16px 20px", textAlign:"center" }}>
                       <span style={{ padding:"6px 14px", borderRadius:99, fontSize:14, fontWeight:900, textTransform:"uppercase", background:"rgba(59,130,246,0.1)", border:"1px solid rgba(59,130,246,0.35)", color:"#60a5fa" }}>{t.status}</span>
                     </td>

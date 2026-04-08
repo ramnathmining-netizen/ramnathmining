@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-const API = import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`;
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const EMPTY_FORM = {
   owner_name: "", transporter_name: "", mobile_number: "", username: "", password: "", confirm_password: ""
@@ -106,7 +106,7 @@ export default function UserManagement() {
         type={type} value={form[field as keyof typeof form]}
         onChange={e => handleChange(field, e.target.value)}
         placeholder={placeholder}
-        className="w-full bg-gray-50 border-2 border-gray-300 rounded-2xl px-6 py-4 text-gray-800 text-lg font-bold outline-none focus:border-blue-400 transition-all"
+        className="w-full bg-gray-50 border-2 border-gray-300 rounded-2xl px-6 py-4 text-gray-800 text-lg font-bold outline-none focus:border-red-600 transition-all"
       />
     </div>
   );
@@ -117,7 +117,7 @@ export default function UserManagement() {
       {/* ── Header ── */}
       <div>
         <h1 className="text-5xl font-black text-gray-800 uppercase tracking-tighter">Owner / Client Registration</h1>
-        <p className="text-blue-500 text-lg font-black uppercase tracking-widest mt-1">
+        <p className="text-red-700 text-lg font-black uppercase tracking-widest mt-1">
           Register owners and create their login credentials
         </p>
       </div>
@@ -142,7 +142,7 @@ export default function UserManagement() {
 
         <div className="flex gap-4 mt-10">
           <button onClick={handleRegister} disabled={saving}
-            className="bg-blue-500 hover:bg-blue-400 text-white font-black text-xl px-12 py-5 rounded-2xl uppercase shadow-lg transition-all active:scale-95 disabled:opacity-50">
+            className="bg-red-700 hover:bg-red-600 text-white font-black text-xl px-12 py-5 rounded-2xl uppercase shadow-lg transition-all active:scale-95 disabled:opacity-50">
             {saving ? "Registering…" : "➕ Register Owner"}
           </button>
           <button onClick={() => { setForm({ ...EMPTY_FORM }); setError(""); setSuccess(""); }}
@@ -161,17 +161,17 @@ export default function UserManagement() {
             <span className="text-5xl">🗂️</span>
             <div>
               <h2 className="text-3xl font-black text-gray-800 uppercase">Registered Owners</h2>
-              <p className="text-blue-500 font-bold uppercase tracking-widest text-sm">{mapped.length} users registered</p>
+              <p className="text-red-700 font-bold uppercase tracking-widest text-sm">{mapped.length} users registered</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
             <input
               type="text" placeholder="Search name / transporter / username…"
               value={search} onChange={e => setSearch(e.target.value)}
-              className="bg-white border-2 border-gray-300 rounded-2xl px-6 py-3 text-gray-800 font-bold outline-none focus:border-blue-400 w-72"
+              className="bg-white border-2 border-gray-300 rounded-2xl px-6 py-3 text-gray-800 font-bold outline-none focus:border-red-600 w-72"
             />
             <button onClick={fetchOwners}
-              className="bg-blue-600 hover:bg-blue-500 text-gray-800 px-6 py-3 rounded-2xl font-black uppercase transition-all">
+              className="bg-red-800 hover:bg-red-700 text-gray-800 px-6 py-3 rounded-2xl font-black uppercase transition-all">
               🔄
             </button>
           </div>
@@ -195,7 +195,7 @@ export default function UserManagement() {
               {isLoading ? (
                 <tr><td colSpan={8} className="px-8 py-16 text-center">
                   <div className="flex items-center justify-center gap-4">
-                    <div className="w-8 h-8 border-4 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-8 h-8 border-4 border-red-600 border-t-transparent rounded-full animate-spin"></div>
                     <span className="text-gray-400 font-black uppercase">Loading...</span>
                   </div>
                 </td></tr>
@@ -204,11 +204,11 @@ export default function UserManagement() {
                   {search ? "No matches found" : "No owners registered yet"}
                 </td></tr>
               ) : filtered.map((o, i) => (
-                <tr key={o.owner_id} className="hover:bg-blue-50/40 transition-all">
-                  <td className="px-8 py-5 font-mono text-blue-500 font-black">{String(i+1).padStart(2,"0")}</td>
+                <tr key={o.owner_id} className="hover:bg-red-50/40 transition-all">
+                  <td className="px-8 py-5 font-mono text-red-700 font-black">{String(i+1).padStart(2,"0")}</td>
                   <td className="px-8 py-5 text-gray-800 font-black text-lg">{o.owner_name}</td>
                   <td className="px-8 py-5 text-gray-600 font-bold uppercase">{o.transporter_name}</td>
-                  <td className="px-8 py-5 font-mono text-blue-400">{o.mobile_number}</td>
+                  <td className="px-8 py-5 font-mono text-red-600">{o.mobile_number}</td>
                   <td className="px-8 py-5">
                     <span className="bg-purple-500/20 text-purple-400 border border-purple-500/30 px-4 py-1 rounded-xl font-black text-sm font-mono">
                       {o.username}
@@ -216,8 +216,8 @@ export default function UserManagement() {
                   </td>
                   <td className="px-8 py-5">
                     <span className={`px-4 py-1 rounded-xl font-black text-sm uppercase ${
-                      o.role === "admin"    ? "bg-blue-500/20 text-blue-400" :
-                      o.role === "operator" ? "bg-blue-500/20 text-blue-400" :
+                      o.role === "admin"    ? "bg-red-700/20 text-red-600" :
+                      o.role === "operator" ? "bg-red-700/20 text-red-600" :
                                              "bg-green-500/20 text-green-400"
                     }`}>{o.role}</span>
                   </td>
@@ -226,7 +226,7 @@ export default function UserManagement() {
                     <div className="flex items-center justify-center gap-3">
                       <button
                         onClick={() => { setResetModal(o); setNewPassword(""); }}
-                        className="bg-blue-600 hover:bg-blue-500 text-gray-800 px-4 py-2 rounded-xl font-black text-xs uppercase transition-all">
+                        className="bg-red-800 hover:bg-red-700 text-gray-800 px-4 py-2 rounded-xl font-black text-xs uppercase transition-all">
                         🔑 Reset PW
                       </button>
                       <button
@@ -251,18 +251,18 @@ export default function UserManagement() {
             <div className="bg-white border-4 border-gray-200 rounded-3xl p-10 w-full max-w-md shadow-2xl">
               <h3 className="text-2xl font-black text-gray-800 uppercase mb-2">Reset Password</h3>
               <p className="text-gray-400 font-bold mb-8">
-                Owner: <span className="text-blue-400">{resetModal.owner_name}</span> &nbsp;|&nbsp;
+                Owner: <span className="text-red-600">{resetModal.owner_name}</span> &nbsp;|&nbsp;
                 Login: <span className="text-purple-400 font-mono">{resetModal.username}</span>
               </p>
               <label className="block text-gray-400 text-xs font-black uppercase tracking-widest mb-3">New Password</label>
               <input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)}
-                className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl px-6 py-4 text-gray-800 text-xl font-bold outline-none focus:border-blue-400 mb-8"
+                className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl px-6 py-4 text-gray-800 text-xl font-bold outline-none focus:border-red-600 mb-8"
                 placeholder="Enter new password" />
               <div className="flex gap-4">
                 <button onClick={() => setResetModal(null)}
                   className="flex-1 bg-gray-100 text-gray-800 font-black py-4 rounded-2xl uppercase">Cancel</button>
                 <button onClick={handleResetPassword}
-                  className="flex-1 bg-blue-500 hover:bg-blue-400 text-white font-black py-4 rounded-2xl uppercase">
+                  className="flex-1 bg-red-700 hover:bg-red-600 text-white font-black py-4 rounded-2xl uppercase">
                   Save Password
                 </button>
               </div>

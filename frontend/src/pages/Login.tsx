@@ -55,7 +55,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           <div style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             width: 64, height: 64, borderRadius: 16,
-            background: 'linear-gradient(135deg, #5e72e4, #825ee4)',
+            background: 'linear-gradient(135deg, #af2830, #825ee4)',
             boxShadow: '0 4px 15px rgba(94,114,228,.4)',
             marginBottom: 20,
           }}>
@@ -94,7 +94,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                 transition: 'border-color 0.2s, box-shadow 0.2s',
                 pointerEvents: 'auto', cursor: 'text',
               }}
-              onFocus={e => { e.target.style.borderColor = '#5e72e4'; e.target.style.boxShadow = '0 0 0 3px rgba(94,114,228,.15)'; }}
+              onFocus={e => { e.target.style.borderColor = '#af2830'; e.target.style.boxShadow = '0 0 0 3px rgba(94,114,228,.15)'; }}
               onBlur={e => { e.target.style.borderColor = '#dee2e6'; e.target.style.boxShadow = 'none'; }}
             />
           </div>
@@ -122,7 +122,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                 transition: 'border-color 0.2s, box-shadow 0.2s',
                 pointerEvents: 'auto', cursor: 'text',
               }}
-              onFocus={e => { e.target.style.borderColor = '#5e72e4'; e.target.style.boxShadow = '0 0 0 3px rgba(94,114,228,.15)'; }}
+              onFocus={e => { e.target.style.borderColor = '#af2830'; e.target.style.boxShadow = '0 0 0 3px rgba(94,114,228,.15)'; }}
               onBlur={e => { e.target.style.borderColor = '#dee2e6'; e.target.style.boxShadow = 'none'; }}
             />
           </div>
@@ -141,7 +141,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
               padding: '16px',
               borderRadius: 10,
               border: 'none',
-              background: 'linear-gradient(135deg, #5e72e4, #825ee4)',
+              background: 'linear-gradient(135deg, #af2830, #825ee4)',
               color: '#ffffff',
               fontSize: 15,
               fontWeight: 800,

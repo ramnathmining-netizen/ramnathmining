@@ -9,13 +9,14 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS = [
-  { id:"dashboard", label:"Live Monitor",    icon:"📡", roles:["admin","operator"],          bg:"#eab308", color:"#0f172a" },
-  { id:"manual",    label:"Manual Entry",    icon:"⌨️",  roles:["admin","operator"],          bg:"#ef4444", color:"#ffffff" },
-  { id:"rates",     label:"Material Rates",       icon:"💰", roles:["admin"],                              bg:"#2563eb", color:"#ffffff" },
-  { id:"fleet",     label:"Fleet Register",       icon:"🚛", roles:["admin","operator"],                   bg:"#9333ea", color:"#ffffff" },
-  { id:"reports",   label:"Report Center",        icon:"📊", roles:["admin","operator","client"],          bg:"#059669", color:"#ffffff" },
-  { id:"history",   label:"Vehicle History",      icon:"🔍", roles:["admin","operator"],                   bg:"#7c3aed", color:"#ffffff" },
-  { id:"users",     label:"New User Registration",icon:"👥", roles:["admin","operator"],                   bg:"#be123c", color:"#ffffff" },
+  { id:"dashboard", label:"Live Monitor",    icon:"📡", roles:["admin","operator"],          bg:"#af2830", color:"#ffffff" },
+  { id:"manual",    label:"Manual Entry",    icon:"⌨️",  roles:["admin","operator"],          bg:"#af2830", color:"#ffffff" },
+  { id:"rates",     label:"Material Rates",       icon:"💰", roles:["admin"],                              bg:"#af2830", color:"#ffffff" },
+  { id:"fleet",     label:"Fleet Register",       icon:"🚛", roles:["admin","operator"],                   bg:"#af2830", color:"#ffffff" },
+  { id:"reports",   label:"Report Center",        icon:"📊", roles:["admin","operator","client"],          bg:"#af2830", color:"#ffffff" },
+  { id:"pending",   label:"Pending Payments",     icon:"💸", roles:["admin","operator"],                   bg:"#af2830", color:"#ffffff" },
+  { id:"history",   label:"Vehicle History",      icon:"🔍", roles:["admin","operator"],                   bg:"#af2830", color:"#ffffff" },
+  { id:"users",     label:"New User Registration",icon:"👥", roles:["admin","operator"],                   bg:"#af2830", color:"#ffffff" },
 ];
 
 export default function Sidebar({ activePage, setActivePage, userRole, isOpen, onClose }: SidebarProps) {
@@ -50,7 +51,7 @@ export default function Sidebar({ activePage, setActivePage, userRole, isOpen, o
         {/* Header */}
         <div style={{ padding:"20px 22px", borderBottom:"1px solid #e9ecef", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
           <div>
-            <div style={{ color:"#5e72e4", fontSize:20, fontWeight:900, textTransform:"uppercase", letterSpacing:1 }}>
+            <div style={{ color:"#af2830", fontSize:20, fontWeight:900, textTransform:"uppercase", letterSpacing:1 }}>
               Ramnath Mining
             </div>
             <div style={{ color:"#8898aa", fontSize:13, fontWeight:700, textTransform:"uppercase", letterSpacing:2, marginTop:4 }}>

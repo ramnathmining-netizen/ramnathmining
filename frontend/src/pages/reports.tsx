@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 const API = import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`;
 
 const EXPORT_COLS = ["date","vehicle_number","transporter","owner_name","mobile","royalty_number","royalty_weight","net_weight_kg","material","material_rate","total_amount","lease","site","payment_status"];
-const EXPORT_HDRS = ["Date","Vehicle No","Transporter","Owner Name","Mobile","Royalty No","Royalty Wt(kg)","Net Wt(kg)","Material","Rate/kg","Amount","Lease","Site","Status"];
+const EXPORT_HDRS = ["Date","Vehicle No","Transporter","Owner Name","Mobile","Royalty No","Royalty Wt(tonne)","Net Wt(tonne)","Material","Rate/tonne","Amount","Lease","Site","Status"];
 
 const downloadExcel = (rows: any[], title: string, fromDate: string, toDate: string) => {
   if (!rows.length) return;
@@ -22,7 +22,10 @@ const downloadExcel = (rows: any[], title: string, fromDate: string, toDate: str
     [`Report: ${title}`],
     [],
     EXPORT_HDRS,
-    ...rows.map(r => EXPORT_COLS.map(k => esc(r[k]))),
+    ...rows.map(r => EXPORT_COLS.map(k => {
+      if (k === "material_rate") return esc(r[k] ? r[k] : undefined);
+      return esc(r[k]);
+    })),
     [],
     ["","","","","","","","","","TOTAL AMOUNT","TOTAL PAID","","","TOTAL PENDING"],
     ["","","","","","","","","",totalAmt.toFixed(2), totalPaid.toFixed(2),"","",totalPending.toFixed(2)],
@@ -66,7 +69,10 @@ const downloadPDF = (rows: any[], title: string, fromDate: string, toDate: strin
     <table>
       <thead><tr>${EXPORT_HDRS.map(h => `<th>${h}</th>`).join("")}</tr></thead>
       <tbody>
-        ${rows.map(r => `<tr>${EXPORT_COLS.map(k => `<td>${r[k] ?? "—"}</td>`).join("")}</tr>`).join("")}
+        ${rows.map(r => `<tr>${EXPORT_COLS.map(k => {
+          if (k === "material_rate") return `<td>${r[k] ? r[k] : "—"}</td>`;
+          return `<td>${r[k] ?? "—"}</td>`;
+        }).join("")}</tr>`).join("")}
         <tr class="totals">
           <td colspan="10" style="text-align:right;font-weight:900">TOTALS →</td>
           <td><strong>${fmtINR(totalAmt)}</strong></td>
@@ -174,8 +180,8 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
     if (!data?.summary) return null;
     const s = data.summary;
     const cards =
-      reportView === "daily"       ? [["Total Trips", s.total_trips], ["Total Weight", `${fmt(s.total_weight_kg)} kg`], ["Total Revenue", `₹${fmt(s.total_revenue)}`]] :
-      reportView === "transporter" ? [["Transporter", s.transporter], ["Total Trips", s.total_trips], ["Total Weight", `${fmt(s.total_weight_kg)} kg`], ["Total Revenue", `₹${fmt(s.total_revenue)}`], ["Pending Amount", `₹${fmt(s.total_pending)}`]] :
+      reportView === "daily"       ? [["Total Trips", s.total_trips], ["Total Weight", `${fmt(s.total_weight_kg)} tonne`], ["Total Revenue", `₹${fmt(s.total_revenue)}`]] :
+      reportView === "transporter" ? [["Transporter", s.transporter], ["Total Trips", s.total_trips], ["Total Weight", `${fmt(s.total_weight_kg)} tonne`], ["Total Revenue", `₹${fmt(s.total_revenue)}`], ["Pending Amount", `₹${fmt(s.total_pending)}`]] :
                                      [["Pending Trips", s.total_pending], ["Total Pending", `₹${fmt(s.total_pending_amount)}`]];
     return (
       <div className="flex gap-6 mb-8 flex-wrap">
@@ -190,7 +196,7 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
   };
 
   // ── Table — same 13 columns for all 3 report types ───────────────────────
-  const HEADERS = ["Date","Vehicle No","Transporter","Owner Name","Mobile","Royalty No","Royalty Wt (kg)","Net Wt (kg)","Material","Rate/kg","Amount","Lease","Site","Status"];
+  const HEADERS = ["Date","Vehicle No","Transporter","Owner Name","Mobile","Royalty No","Royalty Wt (tonne)","Net Wt (tonne)","Material","Rate/tonne","Amount","Lease","Site","Status"];
 
   const renderTable = () => {
     if (!data?.rows?.length) return (
@@ -208,7 +214,7 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
       <div className="overflow-x-auto rounded-[30px] border-4 border-gray-200">
         <table className="w-full text-left">
           <thead>
-            <tr className="bg-gray-100 text-blue-500 text-xl font-black uppercase">
+            <tr className="bg-gray-100 text-red-700 text-xl font-black uppercase">
               {HEADERS.map(h => <th key={h} className="p-5 border-b-4 border-gray-200 whitespace-nowrap">{h}</th>)}
             </tr>
           </thead>
@@ -216,15 +222,15 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
             {data.rows.map((r: any) => (
               <tr key={r.transaction_id} className="border-b-2 border-gray-200 hover:bg-gray-50/50">
                 <td className="p-5 text-gray-600 font-mono whitespace-nowrap">{r.date}</td>
-                <td className="p-5 font-mono uppercase text-blue-400">{r.vehicle_number}</td>
+                <td className="p-5 font-mono uppercase text-red-600">{r.vehicle_number}</td>
                 <td className="p-5 uppercase">{r.transporter}</td>
                 <td className="p-5">{r.owner_name}</td>
-                <td className="p-5 font-mono text-blue-400">{r.mobile}</td>
+                <td className="p-5 font-mono text-red-600">{r.mobile}</td>
                 <td className="p-5 font-mono">{r.royalty_number}</td>
                 <td className="p-5 font-mono text-right">{r.royalty_weight}</td>
-                <td className="p-5 font-mono text-blue-300 text-right">{fmt(r.net_weight_kg)}</td>
+                <td className="p-5 font-mono text-red-300 text-right">{fmt(r.net_weight_kg)}</td>
                 <td className="p-5 uppercase">{r.material}</td>
-                <td className="p-5 font-mono text-right">₹{r.material_rate}</td>
+                <td className="p-5 font-mono text-right">{r.material_rate ? `₹${fmt(r.material_rate)}` : "—"}</td>
                 <td className="p-5 font-mono font-black text-green-400 text-right">₹{fmt(r.total_amount)}</td>
                 <td className="p-5">{r.lease}</td>
                 <td className="p-5">{r.site}</td>
@@ -238,8 +244,8 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
           </tbody>
           {/* Totals row */}
           <tfoot>
-            <tr className="bg-gray-100 border-t-4 border-blue-400">
-              <td colSpan={10} className="p-5 text-right text-blue-500 font-black uppercase text-lg tracking-widest">Totals →</td>
+            <tr className="bg-gray-100 border-t-4 border-red-600">
+              <td colSpan={10} className="p-5 text-right text-red-700 font-black uppercase text-lg tracking-widest">Totals →</td>
               <td className="p-5 font-black text-xl text-gray-800 font-mono text-right">₹{fmt(totalAmt)}</td>
               <td colSpan={2} className="p-5"></td>
               <td className="p-5 text-sm font-black">
@@ -277,28 +283,28 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
 
           {showPwForm && (
             <div className="bg-white border-2 border-gray-200 rounded-3xl p-10 space-y-6">
-              <p className="text-blue-500 font-black uppercase tracking-widest text-lg">Change Password</p>
+              <p className="text-red-700 font-black uppercase tracking-widest text-lg">Change Password</p>
               {pwError && <p className="text-red-400 font-bold">{pwError}</p>}
               {pwMsg   && <p className="text-green-400 font-bold">{pwMsg}</p>}
               <div className="grid grid-cols-3 gap-6">
                 <div>
                   <p className="text-gray-400 text-sm font-black uppercase mb-2">Current Password</p>
                   <input type="password" value={oldPw} onChange={e => setOldPw(e.target.value)}
-                    className="w-full bg-gray-100 border-2 border-gray-300 rounded-2xl px-6 py-4 text-gray-800 font-bold outline-none focus:border-blue-400" />
+                    className="w-full bg-gray-100 border-2 border-gray-300 rounded-2xl px-6 py-4 text-gray-800 font-bold outline-none focus:border-red-600" />
                 </div>
                 <div>
                   <p className="text-gray-400 text-sm font-black uppercase mb-2">New Password</p>
                   <input type="password" value={newPw} onChange={e => setNewPw(e.target.value)}
-                    className="w-full bg-gray-100 border-2 border-gray-300 rounded-2xl px-6 py-4 text-gray-800 font-bold outline-none focus:border-blue-400" />
+                    className="w-full bg-gray-100 border-2 border-gray-300 rounded-2xl px-6 py-4 text-gray-800 font-bold outline-none focus:border-red-600" />
                 </div>
                 <div>
                   <p className="text-gray-400 text-sm font-black uppercase mb-2">Confirm Password</p>
                   <input type="password" value={confirmPw} onChange={e => setConfirmPw(e.target.value)}
-                    className="w-full bg-gray-100 border-2 border-gray-300 rounded-2xl px-6 py-4 text-gray-800 font-bold outline-none focus:border-blue-400" />
+                    className="w-full bg-gray-100 border-2 border-gray-300 rounded-2xl px-6 py-4 text-gray-800 font-bold outline-none focus:border-red-600" />
                 </div>
               </div>
               <button onClick={handleChangePassword}
-                className="px-12 py-5 rounded-2xl bg-blue-500 text-white font-black uppercase text-lg hover:bg-blue-400 transition-all">
+                className="px-12 py-5 rounded-2xl bg-red-700 text-white font-black uppercase text-lg hover:bg-red-600 transition-all">
                 Update Password
               </button>
             </div>
@@ -317,7 +323,7 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
             onClick={() => { setReportView(item.id); setData(null); }}
             className={`p-8 rounded-[30px] border-4 transition-all flex flex-col items-center gap-4 ${
               reportView === item.id
-              ? "bg-blue-500 border-yellow-400 text-white scale-105 shadow-[0_20px_50px_rgba(234,179,8,0.3)]"
+              ? "bg-red-700 border-yellow-400 text-white scale-105 shadow-[0_20px_50px_rgba(234,179,8,0.3)]"
               : "bg-white border-gray-200 text-gray-400 hover:bg-gray-100"
             }`}>
             <span className="text-5xl">{item.icon}</span>
@@ -331,7 +337,7 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
         {/* TRANSPORTER DROPDOWN — shown above dates when transporter tab active */}
         {reportView === "transporter" && (
           <div className="mb-10">
-            <label className="text-xl font-black text-blue-500 uppercase tracking-widest ml-2 block mb-4">
+            <label className="text-xl font-black text-red-700 uppercase tracking-widest ml-2 block mb-4">
               Select Transporter
             </label>
             {transporters.length === 0 ? (
@@ -340,7 +346,7 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
               <select
                 value={selectedTransporter}
                 onChange={e => setSelectedTransporter(e.target.value)}
-                className="w-full bg-gray-100 border-4 border-blue-400 rounded-3xl px-8 py-6 text-3xl font-black text-gray-800 outline-none cursor-pointer"
+                className="w-full bg-gray-100 border-4 border-red-600 rounded-3xl px-8 py-6 text-3xl font-black text-gray-800 outline-none cursor-pointer"
               >
                 {transporters.map(t => (
                   <option key={t} value={t}>{t}</option>
@@ -375,7 +381,7 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
           {/* RUN QUERY */}
           <div className="flex items-end">
             <button onClick={handleRunQuery}
-              className="w-full bg-blue-600 hover:bg-blue-500 text-gray-800 text-3xl font-black py-7 rounded-3xl uppercase shadow-2xl transition-all active:scale-95 border-b-8 border-blue-800">
+              className="w-full bg-red-800 hover:bg-red-700 text-gray-800 text-3xl font-black py-7 rounded-3xl uppercase shadow-2xl transition-all active:scale-95 border-b-8 border-red-800">
               {isLoading ? "Fetching..." : "Run Query"}
             </button>
           </div>
@@ -391,7 +397,7 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
               <h2 className="text-4xl font-black text-gray-800 uppercase tracking-tight">
                 {reportView === "daily" ? "Daily Transactions" : reportView === "transporter" ? `Transporter: ${selectedTransporter}` : "Pending Payments"}
               </h2>
-              <p className="text-blue-500 text-xl font-bold uppercase tracking-widest">{fromDate} ➔ {toDate}</p>
+              <p className="text-red-700 text-xl font-bold uppercase tracking-widest">{fromDate} ➔ {toDate}</p>
             </div>
           </div>
           {data?.rows?.length > 0 && (
@@ -419,7 +425,7 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
         <div className="p-12">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-6">
-              <div className="w-20 h-20 border-8 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-20 h-20 border-8 border-red-800 border-t-transparent rounded-full animate-spin"></div>
               <p className="text-3xl font-black text-gray-400 uppercase animate-pulse">Fetching from mining_db...</p>
             </div>
           ) : data ? (

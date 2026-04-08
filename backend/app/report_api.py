@@ -28,7 +28,7 @@ def txn_row(txn, vehicle, db):
 
     return {
         "date":           txn.exit_time.strftime("%d/%m/%Y %H:%M") if txn.exit_time else "—",
-        "vehicle_number": vehicle.plate_number      if vehicle else "—",
+        "vehicle_number": vehicle.plate_number      if vehicle else getattr(txn, "plate_number", "—") or "—",
         "transporter":    vehicle.transporter_name  if vehicle else "—",
         "owner_name":     vehicle.owner_name        if vehicle else "—",
         "mobile":         vehicle.owner_mobile      if vehicle else "—",

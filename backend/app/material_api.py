@@ -77,8 +77,8 @@ def material_entry(
     if material_record:
         transaction.material_id = material_record.material_id
 
-    
     transaction.material_type = material_name
+    transaction.entry_material_type = material_name
     db.commit()
     db.refresh(transaction)
 
@@ -135,13 +135,17 @@ def material_exit(
 
     # Save exit material type
     transaction.exit_material_type = material_name
+    
+    material_record = db.query(models.Material).filter(
+        models.Material.material_name == material_name
+    ).first()
+    
+    if material_record:
+        transaction.exit_material_id = material_record.material_id
 
     # If entry material was Empty or not set, backfill it too
     if not transaction.material_type or transaction.material_type == "Empty":
         transaction.material_type = material_name
-        material_record = db.query(models.Material).filter(
-            models.Material.material_name == material_name
-        ).first()
         if material_record:
             transaction.material_id = material_record.material_id
 
@@ -163,14 +167,22 @@ class RoyaltyRateUpsert(BaseModel):
     tyre_count:   int
     royalty_rate: float
 
-@router.get("/royalty-rates")
+class RoyaltyRateOut(BaseModel):
+    id: int
+    material_id: int | None = None
+    tyre_count: int
+    rate_per_kg: float
+    class Config:
+        from_attributes = True
+
+@router.get("/royalty-rates", response_model=list[RoyaltyRateOut])
 def get_royalty_rates(db: Session = Depends(get_db)):
     return db.query(models.RoyaltyRate).order_by(
         models.RoyaltyRate.material_id,
         models.RoyaltyRate.tyre_count
     ).all()
 
-@router.post("/royalty-rates")
+@router.post("/royalty-rates", response_model=RoyaltyRateOut)
 def upsert_royalty_rate(data: RoyaltyRateUpsert, db: Session = Depends(get_db)):
     existing = db.query(models.RoyaltyRate).filter(
         models.RoyaltyRate.material_id == data.material_id,
@@ -195,3 +207,79 @@ def delete_royalty_rate(rate_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Rate not found")
     db.delete(r); db.commit()
     return {"status": "deleted"}
+
+
+# ─── MATERIALS CRUD ──────────────────────────────────────────────────────────
+
+class MaterialCreate(BaseModel):
+    material_name: str
+    rate_per_kg: float
+
+class MaterialUpdate(BaseModel):
+    material_name: str | None = None
+    rate_per_kg: float | None = None
+
+class MaterialOut(BaseModel):
+    material_id: int
+    material_name: str
+    rate_per_kg: float
+    class Config:
+        from_attributes = True
+
+@router.get("", response_model=list[MaterialOut])
+def list_materials(db: Session = Depends(get_db)):
+    # Auto-sync materials discovered by AI in transactions
+    txn_materials = db.query(models.Transaction.material_type).filter(
+        models.Transaction.material_type.isnot(None),
+        models.Transaction.material_type != "Empty"
+    ).distinct().all()
+    
+    for (m_type,) in txn_materials:
+        if m_type:
+            existing = db.query(models.Material).filter(
+                models.Material.material_name == m_type
+            ).first()
+            if not existing:
+                new_mat = models.Material(material_name=m_type, rate_per_kg=0.0)
+                db.add(new_mat)
+    
+    db.commit()
+    return db.query(models.Material).order_by(models.Material.material_name).all()
+
+@router.post("", response_model=MaterialOut)
+def add_material(data: MaterialCreate, db: Session = Depends(get_db)):
+    existing = db.query(models.Material).filter(
+        models.Material.material_name == data.material_name.strip()
+    ).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="Material already exists")
+    mat = models.Material(
+        material_name=data.material_name.strip(),
+        rate_per_kg=data.rate_per_kg
+    )
+    db.add(mat)
+    db.commit()
+    db.refresh(mat)
+    return mat
+
+@router.put("/{material_id}", response_model=MaterialOut)
+def update_material(material_id: int, data: MaterialUpdate, db: Session = Depends(get_db)):
+    mat = db.query(models.Material).filter(models.Material.material_id == material_id).first()
+    if not mat:
+        raise HTTPException(status_code=404, detail="Material not found")
+    if data.material_name is not None:
+        mat.material_name = data.material_name.strip()
+    if data.rate_per_kg is not None:
+        mat.rate_per_kg = data.rate_per_kg
+    db.commit()
+    db.refresh(mat)
+    return mat
+
+@router.delete("/{material_id}")
+def delete_material(material_id: int, db: Session = Depends(get_db)):
+    mat = db.query(models.Material).filter(models.Material.material_id == material_id).first()
+    if not mat:
+        raise HTTPException(status_code=404, detail="Material not found")
+    db.delete(mat)
+    db.commit()
+    return {"deleted": material_id}

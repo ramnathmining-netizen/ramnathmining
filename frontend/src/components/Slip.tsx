@@ -84,23 +84,23 @@ const Slip: React.FC<SlipProps> = ({ data }) => {
         {/* Weight Section matches the image layout */}
         <div className="row">
           <span>GROSS Wt:</span>
-          <span>{data.exit_weight} kg</span>
+          <span>{data.exit_weight} tonne</span>
           <span>Date: {data.exit_time.split(' ')[0]}</span>
         </div>
         <div className="row">
           <span style={{ visibility: 'hidden' }}>TARE Wt:</span>
-          <span style={{ visibility: 'hidden' }}>00000 kg</span>
+          <span style={{ visibility: 'hidden' }}>00000 tonne</span>
           <span>Time: {data.exit_time.split(' ')[1]}</span>
         </div>
 
         <div className="row">
           <span>TARE Wt:</span>
-          <span>{data.entry_weight} kg</span>
+          <span>{data.entry_weight} tonne</span>
           <span>Date: {data.entry_time.split(' ')[0]}</span>
         </div>
         <div className="row">
           <span style={{ visibility: 'hidden' }}>TARE Wt:</span>
-          <span style={{ visibility: 'hidden' }}>00000 kg</span>
+          <span style={{ visibility: 'hidden' }}>00000 tonne</span>
           <span>Time: {data.entry_time.split(' ')[1]}</span>
         </div>
 
@@ -108,7 +108,7 @@ const Slip: React.FC<SlipProps> = ({ data }) => {
 
         <div className="row" style={{ fontSize: "22px", fontWeight: "bold" }}>
           <span>NET Wt :</span>
-          <span>{data.net_weight} kg</span>
+          <span>{data.net_weight} tonne</span>
         </div>
 
         <div className="dashed-line" />

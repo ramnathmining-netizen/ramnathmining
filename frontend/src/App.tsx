@@ -10,6 +10,8 @@ import Reports           from "./pages/reports";
 import History           from "./pages/History";
 import UserManagement    from "./pages/UserManagement";
 import Receipt           from "./pages/Receipt";
+import WeightReceipt     from "./pages/WeightReceipt";
+import PendingPayments   from "./pages/PendingPayments";
 
 interface User {
   username:         string;
@@ -59,7 +61,8 @@ export default function App() {
         <main className="flex-1 overflow-y-auto p-10 bg-gray-50 custom-scrollbar">
 
           {/* ── ADMIN — all pages ── */}
-          {is("dashboard")  && isAdmin    && <Dashboard setSlipData={setSlipData} onRegisterPlate={(plate) => { setPrefillPlate(plate); setActivePage("fleet"); }} />}
+          {is("dashboard")  && isAdmin    && <Dashboard setSlipData={setSlipData} onRegisterPlate={(plate) => { setPrefillPlate(plate); setActivePage("fleet"); }} onViewPending={() => setActivePage("pending")} />}
+          {is("pending")    && isAdmin    && <PendingPayments />}
           {is("manual")     && isAdmin    && <ManualEntry />}
           {is("rates")      && isAdmin    && <RateManager />}
           {is("fleet")      && isAdmin    && <FleetRegistration prefillPlate={prefillPlate} />}
@@ -68,7 +71,8 @@ export default function App() {
           {is("users")      && isAdmin    && <UserManagement />}
 
           {/* ── OPERATOR ── */}
-          {is("dashboard")  && isOperator && <Dashboard setSlipData={setSlipData} onRegisterPlate={(plate) => { setPrefillPlate(plate); setActivePage("fleet"); }} />}
+          {is("dashboard")  && isOperator && <Dashboard setSlipData={setSlipData} onRegisterPlate={(plate) => { setPrefillPlate(plate); setActivePage("fleet"); }} onViewPending={() => setActivePage("pending")} />}
+          {is("pending")    && isOperator && <PendingPayments />}
           {is("manual")     && isOperator && <ManualEntry />}
           {is("fleet")      && isOperator && <FleetRegistration prefillPlate={prefillPlate} />}
           {is("reports")    && isOperator && <Reports />}
@@ -83,7 +87,11 @@ export default function App() {
         </main>
       </div>
 
-      {slipData && <Receipt slipData={slipData} onClose={() => setSlipData(null)} />}
+      {slipData && (
+        slipData.is_registered === false || slipData.truck_type === "NOT REGISTERED" 
+          ? <WeightReceipt slipData={slipData} onClose={() => setSlipData(null)} />
+          : <Receipt slipData={slipData} onClose={() => setSlipData(null)} />
+      )}
     </div>
   );
 }

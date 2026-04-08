@@ -172,7 +172,7 @@ def get_all_transactions(db: Session, skip: int = 0, limit: int = 100):
             row["owner_name"]       = vehicle.owner_name
             row["owner_mobile"]     = vehicle.owner_mobile
         else:
-            row.setdefault("plate_number",     None)
+            row["plate_number"]     = txn.plate_number
             row.setdefault("transporter_name", None)
             row.setdefault("owner_name",       None)
             row.setdefault("owner_mobile",     None)

@@ -17,13 +17,13 @@ export default function Navbar({ username, onMenuClick }: NavbarProps) {
     }}>
       {/* Hamburger */}
       <button onClick={onMenuClick} style={{ display:"flex", flexDirection:"column", justifyContent:"center", alignItems:"center", gap:5, width:40, height:40, background:"#f8f9fa", border:"1px solid #dee2e6", borderRadius:8, cursor:"pointer", flexShrink:0 }}>
-        <span style={{ display:"block", width:18, height:2, background:"#5e72e4", borderRadius:2 }} />
-        <span style={{ display:"block", width:18, height:2, background:"#5e72e4", borderRadius:2 }} />
-        <span style={{ display:"block", width:12, height:2, background:"#5e72e4", borderRadius:2 }} />
+        <span style={{ display:"block", width:18, height:2, background:"#af2830", borderRadius:2 }} />
+        <span style={{ display:"block", width:18, height:2, background:"#af2830", borderRadius:2 }} />
+        <span style={{ display:"block", width:12, height:2, background:"#af2830", borderRadius:2 }} />
       </button>
 
       {/* Brand */}
-      <span style={{ color: "#5e72e4", fontWeight: 900, fontSize: 15, textTransform: "uppercase", letterSpacing: 3 }}>
+      <span style={{ color: "#af2830", fontWeight: 900, fontSize: 15, textTransform: "uppercase", letterSpacing: 3 }}>
         Ramnath Mining — Gate Control
       </span>
 

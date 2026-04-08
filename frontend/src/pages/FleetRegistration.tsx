@@ -23,6 +23,7 @@ interface FleetRegistrationProps {
 
 export default function FleetRegistration({ prefillPlate }: FleetRegistrationProps) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [transporters, setTransporters] = useState<string[]>([]);
   const [loading,  setLoading]  = useState(true);
   const [form,     setForm]     = useState({ ...EMPTY, plate_number: prefillPlate || "" });
 
@@ -73,7 +74,14 @@ export default function FleetRegistration({ prefillPlate }: FleetRegistrationPro
     try {
       const res = await fetch(`${API}/vehicles`);
       const d = await res.json(); setVehicles(Array.isArray(d) ? d : []);
-    } catch { showToast("Failed to load vehicles",false); }
+      
+      const resOwners = await fetch(`${API}/owners`);
+      const dOwners = await resOwners.json();
+      if (Array.isArray(dOwners)) {
+        const uniqueTransporters = Array.from(new Set(dOwners.map(o => o.transporter_name).filter(Boolean).filter(n => n !== "—")));
+        setTransporters(uniqueTransporters as string[]);
+      }
+    } catch { showToast("Failed to load data",false); }
     finally { setLoading(false); }
   };
 
@@ -136,50 +144,53 @@ export default function FleetRegistration({ prefillPlate }: FleetRegistrationPro
       {/* Registration form */}
       <div style={{ background:"#ffffff", borderRadius:18, border:"1px solid #e9ecef", overflow:"hidden", boxShadow:"0 15px 35px rgba(50,50,93,.05),0 5px 15px rgba(0,0,0,.05)" }}>
         <div style={{ padding:"18px 24px", borderBottom:"1px solid #e9ecef", background:"#f6f9fc" }}>
-          <span style={{ color:"#5e72e4", fontSize:20, fontWeight:900, textTransform:"uppercase" }}>🚛 Register New Vehicle</span>
+          <span style={{ color:"#af2830", fontSize:20, fontWeight:900, textTransform:"uppercase" }}>🚛 Register New Vehicle</span>
         </div>
         <div style={{ padding:24 }}>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:20, marginBottom:20 }}>
 
             <div>
-              <label style={lbl}>Plate Number <span style={{ color:"#5e72e4" }}>*</span></label>
+              <label style={lbl}>Plate Number <span style={{ color:"#af2830" }}>*</span></label>
               <input style={{ ...inp, letterSpacing:3, textTransform:"uppercase" }} type="text"
                 value={form.plate_number} placeholder="GJ 16 XX 0000"
                 onChange={e=>setForm({...form, plate_number:e.target.value.toUpperCase()})}
-                onFocus={e=>(e.target.style.borderColor="#5e72e4")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
+                onFocus={e=>(e.target.style.borderColor="#af2830")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
             </div>
 
             <div>
               <label style={lbl}>Transporter / Company</label>
-              <input style={inp} type="text" value={form.transporter_name} placeholder="Company Name"
+              <select style={inp} value={form.transporter_name}
                 onChange={e=>setForm({...form, transporter_name:e.target.value})}
-                onFocus={e=>(e.target.style.borderColor="#5e72e4")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
+                onFocus={e=>(e.target.style.borderColor="#af2830")} onBlur={e=>(e.target.style.borderColor="#8898aa")}>
+                <option value="">Select Transporter</option>
+                {transporters.map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
             </div>
 
             <div>
               <label style={lbl}>Owner Name</label>
               <input style={inp} type="text" value={form.owner_name} placeholder="Full Name"
                 onChange={e=>setForm({...form, owner_name:e.target.value})}
-                onFocus={e=>(e.target.style.borderColor="#5e72e4")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
+                onFocus={e=>(e.target.style.borderColor="#af2830")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
             </div>
 
             <div>
               <label style={lbl}>Owner Mobile</label>
               <input style={inp} type="tel" value={form.owner_mobile} placeholder="+91 98765 43210"
                 onChange={e=>setForm({...form, owner_mobile:e.target.value})}
-                onFocus={e=>(e.target.style.borderColor="#5e72e4")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
+                onFocus={e=>(e.target.style.borderColor="#af2830")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
             </div>
 
             <div>
               <label style={lbl}>Number of Tyres</label>
               <input style={inp} type="number" value={form.number_of_tyres} placeholder="10"
                 onChange={e=>setForm({...form, number_of_tyres:e.target.value})}
-                onFocus={e=>(e.target.style.borderColor="#5e72e4")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
+                onFocus={e=>(e.target.style.borderColor="#af2830")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
             </div>
 
             <div style={{ display:"flex", alignItems:"flex-end" }}>
               <button onClick={handleRegister} disabled={saving}
-                style={{ width:"100%", padding:"14px", borderRadius:12, background:saving?"#3d56c0":"#5e72e4", border:"none", color:"#f6f9fc", fontSize:18, fontWeight:900, cursor:"pointer", textTransform:"uppercase", opacity:saving?0.7:1 }}>
+                style={{ width:"100%", padding:"14px", borderRadius:12, background:saving?"#3d56c0":"#af2830", border:"none", color:"#f6f9fc", fontSize:18, fontWeight:900, cursor:"pointer", textTransform:"uppercase", opacity:saving?0.7:1 }}>
                 {saving ? "Enrolling…" : "✅ Enroll Vehicle"}
               </button>
             </div>
@@ -192,13 +203,13 @@ export default function FleetRegistration({ prefillPlate }: FleetRegistrationPro
         <div style={{ padding:"18px 24px", borderBottom:"1px solid #e9ecef", display:"flex", alignItems:"center", justifyContent:"space-between", gap:16 }}>
           <div style={{ display:"flex", alignItems:"center", gap:16 }}>
             <span style={{ color:"#32325d", fontSize:22, fontWeight:900, textTransform:"uppercase" }}>Registered Fleet</span>
-            <span style={{ background:"#5e72e4", color:"#f6f9fc", fontSize:16, fontWeight:900, padding:"4px 14px", borderRadius:99 }}>
+            <span style={{ background:"#af2830", color:"#f6f9fc", fontSize:16, fontWeight:900, padding:"4px 14px", borderRadius:99 }}>
               {vehicles.length} trucks
             </span>
           </div>
           <input style={{ ...inp, width:280 }} type="text" value={search}
             onChange={e=>setSearch(e.target.value)} placeholder="🔍 Search plate / owner…"
-            onFocus={e=>(e.target.style.borderColor="#5e72e4")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
+            onFocus={e=>(e.target.style.borderColor="#af2830")} onBlur={e=>(e.target.style.borderColor="#8898aa")} />
         </div>
 
         {loading ? (
@@ -225,16 +236,19 @@ export default function FleetRegistration({ prefillPlate }: FleetRegistrationPro
                       onMouseLeave={e=>(e.currentTarget.style.background=bg)}>
 
                       <td style={{ padding:"18px 20px", whiteSpace:"nowrap" }}>
-                        <span style={{ color:"#5e72e4", fontSize:21, fontWeight:900, fontFamily:"monospace", textTransform:"uppercase", letterSpacing:2 }}>
+                        <span style={{ color:"#af2830", fontSize:21, fontWeight:900, fontFamily:"monospace", textTransform:"uppercase", letterSpacing:2 }}>
                           {v.plate_number}
                         </span>
                       </td>
 
                       <td style={{ padding:"18px 20px" }}>
                         {editId===v.vehicle_id
-                          ? <input style={{ ...inp, width:180 }} value={editForm.transporter_name}
+                          ? <select style={{ ...inp, width:180 }} value={editForm.transporter_name}
                               onChange={e=>setEditForm({...editForm, transporter_name:e.target.value})}
-                              onFocus={f=>(f.target.style.borderColor="#5e72e4")} onBlur={f=>(f.target.style.borderColor="#dee2e6")} />
+                              onFocus={f=>(f.target.style.borderColor="#af2830")} onBlur={f=>(f.target.style.borderColor="#dee2e6")}>
+                              <option value="">Select Transporter</option>
+                              {transporters.map(t => <option key={t} value={t}>{t}</option>)}
+                            </select>
                           : <span style={{ color:"#32325d", fontSize:17, fontWeight:700 }}>{v.transporter_name || "—"}</span>
                         }
                       </td>
@@ -243,7 +257,7 @@ export default function FleetRegistration({ prefillPlate }: FleetRegistrationPro
                         {editId===v.vehicle_id
                           ? <input style={{ ...inp, width:160 }} value={editForm.owner_name}
                               onChange={e=>setEditForm({...editForm, owner_name:e.target.value})}
-                              onFocus={f=>(f.target.style.borderColor="#5e72e4")} onBlur={f=>(f.target.style.borderColor="#dee2e6")} />
+                              onFocus={f=>(f.target.style.borderColor="#af2830")} onBlur={f=>(f.target.style.borderColor="#dee2e6")} />
                           : <span style={{ color:"#525f7f", fontSize:17, fontWeight:700 }}>{v.owner_name || "—"}</span>
                         }
                       </td>
@@ -252,7 +266,7 @@ export default function FleetRegistration({ prefillPlate }: FleetRegistrationPro
                         {editId===v.vehicle_id
                           ? <input style={{ ...inp, width:160 }} value={editForm.owner_mobile}
                               onChange={e=>setEditForm({...editForm, owner_mobile:e.target.value})}
-                              onFocus={f=>(f.target.style.borderColor="#5e72e4")} onBlur={f=>(f.target.style.borderColor="#dee2e6")} />
+                              onFocus={f=>(f.target.style.borderColor="#af2830")} onBlur={f=>(f.target.style.borderColor="#dee2e6")} />
                           : <span style={{ color:"#8898aa", fontSize:16, fontFamily:"monospace", fontWeight:700 }}>{v.owner_mobile || "—"}</span>
                         }
                       </td>
@@ -261,7 +275,7 @@ export default function FleetRegistration({ prefillPlate }: FleetRegistrationPro
                         {editId===v.vehicle_id
                           ? <input style={{ ...inp, width:90, textAlign:"center" }} type="number" value={editForm.number_of_tyres}
                               onChange={e=>setEditForm({...editForm, number_of_tyres:e.target.value})}
-                              onFocus={f=>(f.target.style.borderColor="#5e72e4")} onBlur={f=>(f.target.style.borderColor="#dee2e6")} />
+                              onFocus={f=>(f.target.style.borderColor="#af2830")} onBlur={f=>(f.target.style.borderColor="#dee2e6")} />
                           : <span style={{ color:"#60a5fa", fontSize:19, fontWeight:900, fontFamily:"monospace" }}>{v.number_of_tyres ?? "—"}</span>
                         }
                       </td>

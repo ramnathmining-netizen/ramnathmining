@@ -26,7 +26,7 @@ export default function EntryWeightButton({ transactionId, onSuccess }: Props) {
       }
 
       // Optional: You can keep the alert or remove it for a smoother experience
-      console.log(`Weight captured: ${data.captured_weight} kg`);
+      console.log(`Weight captured: ${data.captured_weight} tonne`);
       
       if (onSuccess) {
         onSuccess();

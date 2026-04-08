@@ -194,6 +194,7 @@ def create_manual_transaction(data: ManualTransactionCreate, db: Session = Depen
         vehicle_id=vehicle.vehicle_id,
         material_id=material_id,
         material_type=material_type,
+        entry_material_type=material_type,
         entry_time=datetime.utcnow(),
         status="IN",
     )
