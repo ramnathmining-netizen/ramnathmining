@@ -1,8 +1,12 @@
 import sys
 try:
     from supabase import create_client, Client
-    SUPABASE_URL = "https://mqdmhrkfadqupkibgqzb.supabase.co"
-    SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1xZG1ocmtmYWRxdXBraWJncXpiIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MzczMzQyNSwiZXhwIjoyMDg5MzA5NDI1fQ.UtIAevFgDlCqOkACEWj7DzrgqCIAvSTOOuR-vGONEJ4"
+    import os
+    from dotenv import load_dotenv
+    load_dotenv('backend/.env')
+    
+    SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://iaqoaugunnvweicupncr.supabase.co")
+    SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlhcW9hdWd1bm52d2VpY3VwbmNyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2NjE1NDUsImV4cCI6MjA5MTIzNzU0NX0.ohtjfEWEL1SEzMV2HMWe3Ze4H-s7sHnGk4T6ai1F2CE")
     supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
     
     # Try fetching buckets as a ping

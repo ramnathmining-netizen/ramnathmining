@@ -12,6 +12,7 @@ from fastapi import FastAPI, Depends, HTTPException
 from app.database import SessionLocal, engine
 
 from app import models, schemas, crud
+import app.sync_service # 🔥 Bootstraps the SQLAlchemy Supabase Sync hooks
 from app.material_api import router as material_router
 
 from fastapi.middleware.cors import CORSMiddleware

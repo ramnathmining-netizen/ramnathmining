@@ -51,7 +51,7 @@ export default function FleetRegistration({ prefillPlate }: FleetRegistrationPro
     try {
       const res = await fetch(`${API}/vehicles/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body: JSON.stringify({
           transporter_name: editForm.transporter_name.trim() || null,
           owner_name:       editForm.owner_name.trim()       || null,
@@ -93,7 +93,7 @@ export default function FleetRegistration({ prefillPlate }: FleetRegistrationPro
     try {
       const res = await fetch(`${API}/vehicles`, {
         method:"POST",
-        headers:{"Content-Type":"application/json"},
+        headers: { "ngrok-skip-browser-warning": "69420","Content-Type":"application/json"},
         body: JSON.stringify({
           plate_number: form.plate_number.trim().toUpperCase(),
           transporter_name: form.transporter_name.trim() || null,

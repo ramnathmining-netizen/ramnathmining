@@ -11,6 +11,7 @@ from app.database import get_db
 from app import models
 from app.services.weighbridge_service import auto_entry_weight, auto_exit_weight
 from app.barrier import open_barrier_hardware
+from app.supabase_client import supabase
 
 router = APIRouter(prefix="/anpr", tags=["ANPR"])
 
@@ -109,6 +110,18 @@ def trigger_anpr_scan(background_tasks: BackgroundTasks, db: Session = Depends(g
         v_entry = models.VehicleEntry(plate_number=plate, status="UNREGISTERED", source="IP_CAMERA")
         db.add(v_entry)
         db.commit()
+        
+        # Sync to Supabase
+        if supabase:
+            try:
+                supabase.table("vehicle_entries").insert({
+                    "plate_number": plate,
+                    "status": "UNREGISTERED",
+                    "source": "IP_CAMERA",
+                    "entry_time": datetime.utcnow().isoformat()
+                }).execute()
+            except Exception as e:
+                print(f"Supabase sync failed: {e}")
 
     if vehicle:
         open_txn = db.query(models.Transaction).filter(
@@ -200,6 +213,18 @@ def anpr_entry(background_tasks: BackgroundTasks, image: UploadFile = File(...),
         v_entry = models.VehicleEntry(plate_number=plate, status="UNREGISTERED", source="WEB_UPLOAD")
         db.add(v_entry)
         db.commit()
+        
+        # Sync to Supabase
+        if supabase:
+            try:
+                supabase.table("vehicle_entries").insert({
+                    "plate_number": plate,
+                    "status": "UNREGISTERED",
+                    "source": "WEB_UPLOAD",
+                    "entry_time": datetime.utcnow().isoformat()
+                }).execute()
+            except Exception as e:
+                print(f"Supabase sync failed: {e}")
 
     if vehicle:
         open_txn = db.query(models.Transaction).filter(
@@ -373,6 +398,14 @@ def skip_unregistered_entry(req: SkipEntryRequest, db: Session = Depends(get_db)
     if v_entry:
         v_entry.status = "PROCESSED"
         db.commit()
+        
+        # Update Supabase status
+        if supabase:
+            try:
+                supabase.table("vehicle_entries").update({"status": "PROCESSED"})\
+                    .eq("plate_number", plate).eq("status", "UNREGISTERED").execute()
+            except Exception as e:
+                print(f"Supabase update failed: {e}")
         
     # 2. Fetch the transaction that was created when it entered, to return to UI
     vehicle = db.query(models.Vehicle).filter(models.Vehicle.plate_number == plate).first()

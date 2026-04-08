@@ -38,7 +38,7 @@ export default function WeightReceipt({ slipData, onClose }: WeightReceiptProps)
     try {
       await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/transactions/${slipData.transaction_id}/slip-details`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body: JSON.stringify({
           weighing_charge:   finalCharge,
           payment_mode:      paymentMode,

@@ -91,7 +91,7 @@ export default function Receipt({ slipData, onClose }: ReceiptProps) {
     try {
       await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/transactions/${slipData.transaction_id}/slip-details`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body: JSON.stringify({
           royalty_number:    royaltyNumber.trim(),
           royalty_weight:    parseFloat(royaltyWeight) || 0,
@@ -279,7 +279,7 @@ export default function Receipt({ slipData, onClose }: ReceiptProps) {
                 try {
                   await fetch(`${import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`}/notify/slip-whatsapp`, {
                     method:  "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
                     body:    JSON.stringify({ transaction_id: slipData.transaction_id }),
                   });
                   setMsgSent(true);

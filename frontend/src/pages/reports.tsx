@@ -87,7 +87,7 @@ const downloadPDF = (rows: any[], title: string, fromDate: string, toDate: strin
   if (win) { win.document.write(html); win.document.close(); setTimeout(() => win.print(), 500); }
 };
 
-export default function Reports({ transporterFilter }: { transporterFilter?: string } = {}) {
+export default function Reports({ transporterFilter, setSlipData }: { transporterFilter?: string, setSlipData?: (data: any) => void } = {}) {
   const [reportView,       setReportView]       = useState(typeof transporterFilter === "string" && transporterFilter ? "transporter" : "daily");
   const [fromDate,         setFromDate]         = useState(new Date().toISOString().split('T')[0]);
   const [toDate,           setToDate]           = useState(new Date().toISOString().split('T')[0]);
@@ -116,7 +116,7 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
       const session = JSON.parse(localStorage.getItem("mining_session") || "{}");
       const r = await fetch(`${API}/auth/change-password`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body: JSON.stringify({ username: session.username, old_password: oldPw, new_password: newPw })
       });
       const d = await r.json();
@@ -216,6 +216,7 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
           <thead>
             <tr className="bg-gray-100 text-red-700 text-xl font-black uppercase">
               {HEADERS.map(h => <th key={h} className="p-5 border-b-4 border-gray-200 whitespace-nowrap">{h}</th>)}
+              {setSlipData && <th className="p-5 border-b-4 border-gray-200 whitespace-nowrap text-right">Actions</th>}
             </tr>
           </thead>
           <tbody className="text-gray-800 text-lg font-bold">
@@ -239,6 +240,16 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
                     {r.payment_status}
                   </span>
                 </td>
+                {setSlipData && (
+                  <td className="p-5 text-right">
+                    <button
+                      onClick={() => setSlipData(r)}
+                      className="bg-yellow-500 hover:bg-yellow-400 text-slate-950 text-base font-black py-2 px-4 rounded-xl uppercase transition-all shadow-md active:scale-95 border-b-4 border-yellow-700 whitespace-nowrap"
+                    >
+                      🖨️ View Slip
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -252,6 +263,7 @@ export default function Reports({ transporterFilter }: { transporterFilter?: str
                 <div className="text-green-400">Paid: ₹{fmt(totalPaid)}</div>
                 <div className="text-red-400 mt-1">Due: ₹{fmt(totalPending)}</div>
               </td>
+              {setSlipData && <td className="p-5"></td>}
             </tr>
           </tfoot>
         </table>

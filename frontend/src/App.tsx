@@ -15,7 +15,7 @@ import PendingPayments   from "./pages/PendingPayments";
 
 interface User {
   username:         string;
-  role:             'admin' | 'operator' | 'client';
+  role:             'admin' | 'local' | 'client' | 'operator';
   transporter_name?: string;
 }
 
@@ -32,16 +32,18 @@ export default function App() {
     setUser(userData);
     // Land each role on their home page
     if (userData.role === "client")   setActivePage("reports");
-    if (userData.role === "operator") setActivePage("dashboard");
+    if (userData.role === "local")    setActivePage("dashboard");
     if (userData.role === "admin")    setActivePage("dashboard");
+    if (userData.role === "operator") setActivePage("dashboard");
   };
 
   if (!user) return <Login onLogin={handleLogin} />;
 
   const role       = user.role;
   const isAdmin    = role === "admin";
-  const isOperator = role === "operator";
+  const isLocal    = role === "local";
   const isClient   = role === "client";
+  const isOperator = role === "operator";
   const is = (page: string) => activePage === page;
 
   return (
@@ -60,28 +62,34 @@ export default function App() {
 
         <main className="flex-1 overflow-y-auto p-10 bg-gray-50 custom-scrollbar">
 
-          {/* ── ADMIN — all pages ── */}
-          {is("dashboard")  && isAdmin    && <Dashboard setSlipData={setSlipData} onRegisterPlate={(plate) => { setPrefillPlate(plate); setActivePage("fleet"); }} onViewPending={() => setActivePage("pending")} />}
+          {/* ── ADMIN (Online) ── */}
+          {is("dashboard")  && isAdmin    && <Dashboard setSlipData={setSlipData} userRole={role} onViewPending={() => setActivePage("pending")} />}
           {is("pending")    && isAdmin    && <PendingPayments />}
-          {is("manual")     && isAdmin    && <ManualEntry />}
           {is("rates")      && isAdmin    && <RateManager />}
-          {is("fleet")      && isAdmin    && <FleetRegistration prefillPlate={prefillPlate} />}
-          {is("reports")    && isAdmin    && <Reports />}
+          {is("reports")    && isAdmin    && <Reports setSlipData={setSlipData} />}
           {is("history")    && isAdmin    && <History />}
           {is("users")      && isAdmin    && <UserManagement />}
 
-          {/* ── OPERATOR ── */}
-          {is("dashboard")  && isOperator && <Dashboard setSlipData={setSlipData} onRegisterPlate={(plate) => { setPrefillPlate(plate); setActivePage("fleet"); }} onViewPending={() => setActivePage("pending")} />}
+          {/* ── LOCAL (Offline - Full Functionality) ── */}
+          {is("dashboard")  && isLocal    && <Dashboard setSlipData={setSlipData} userRole={role} onRegisterPlate={(plate) => { setPrefillPlate(plate); setActivePage("fleet"); }} onViewPending={() => setActivePage("pending")} />}
+          {is("pending")    && isLocal    && <PendingPayments />}
+          {is("manual")     && isLocal    && <ManualEntry />}
+          {is("fleet")      && isLocal    && <FleetRegistration prefillPlate={prefillPlate} />}
+          {is("rates")      && isLocal    && <RateManager />}
+          {is("reports")    && isLocal    && <Reports setSlipData={setSlipData} />}
+          {is("history")    && isLocal    && <History />}
+          {is("users")      && isLocal    && <UserManagement />}
+
+          {/* ── OPERATOR (Online - No Rates) ── */}
+          {is("dashboard")  && isOperator && <Dashboard setSlipData={setSlipData} userRole={role} onViewPending={() => setActivePage("pending")} />}
           {is("pending")    && isOperator && <PendingPayments />}
-          {is("manual")     && isOperator && <ManualEntry />}
-          {is("fleet")      && isOperator && <FleetRegistration prefillPlate={prefillPlate} />}
-          {is("reports")    && isOperator && <Reports />}
+          {is("reports")    && isOperator && <Reports setSlipData={setSlipData} />}
           {is("history")    && isOperator && <History />}
           {is("users")      && isOperator && <UserManagement />}
 
           {/* ── CLIENT — reports filtered to their transporter only ── */}
           {is("reports")    && isClient   && (
-            <Reports transporterFilter={user.transporter_name} />
+            <Reports transporterFilter={user.transporter_name} setSlipData={setSlipData} />
           )}
 
         </main>

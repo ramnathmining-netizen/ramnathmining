@@ -44,7 +44,7 @@ export default function ManualEntry() {
     try {
       const res = await fetch(`${API}/manual/transaction`, {
         method:"POST",
-        headers:{"Content-Type":"application/json"},
+        headers: { "ngrok-skip-browser-warning": "69420","Content-Type":"application/json"},
         body: JSON.stringify({ plate_number: plate.trim().toUpperCase(), material_name: material || null }),
       });
       if (!res.ok) throw new Error((await res.json()).detail);
@@ -68,7 +68,7 @@ export default function ManualEntry() {
         : { material_name: overrideValue.trim() };
       const res = await fetch(url, {
         method:"PATCH",
-        headers:{"Content-Type":"application/json"},
+        headers: { "ngrok-skip-browser-warning": "69420","Content-Type":"application/json"},
         body: JSON.stringify(body),
       });
       if (!res.ok) throw new Error((await res.json()).detail);

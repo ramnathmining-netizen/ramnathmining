@@ -25,7 +25,7 @@ export default function PendingPayments() {
       setLoadingAction(transaction_id);
       const res = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/transactions/${transaction_id}/slip-details`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body: JSON.stringify({ payment_status: "PAID" }),
       });
       if (res.ok) {

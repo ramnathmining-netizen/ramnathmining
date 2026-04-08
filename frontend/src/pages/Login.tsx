@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 
 interface LoginProps {
-  onLogin: (userData: { username: string; role: 'admin' | 'operator' | 'client'; transporter_name?: string }) => void;
+  onLogin: (userData: { username: string; role: 'admin' | 'local' | 'client' | 'operator'; transporter_name?: string }) => void;
 }
 
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
@@ -17,7 +17,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`}/auth/login`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
       const data = await response.json();

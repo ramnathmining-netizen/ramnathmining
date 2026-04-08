@@ -1,13 +1,15 @@
 import { useEffect, useState, useCallback } from "react";
 import EntryForm from "../components/EntryForm";
+import { supabase } from "../api/supabaseClient";
 
 interface DashboardProps {
   setSlipData: (data: any) => void;
   onRegisterPlate?: (plate: string) => void;
   onViewPending?: () => void;
+  userRole?: string;
 }
 
-export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending }: DashboardProps) {
+export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending, userRole }: DashboardProps) {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [unregPopup,   setUnregPopup]   = useState<{plate:string}|null>(null);
   const [pendingCount, setPendingCount] = useState<number>(0);
@@ -46,24 +48,46 @@ export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending 
   }, [fetchTransactions]);
 
   useEffect(() => {
-    const poll = async () => {
+    // Admins and Operators do not get the live vehicle entry popup
+    if (userRole === "admin" || userRole === "operator") return;
+
+    const checkInitial = async () => {
       try {
-        const res  = await fetch(`${import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`}/anpr/unregistered/latest`);
+        const res  = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/anpr/unregistered/latest`);
         const data = await res.json();
         if (data.status === "UNREGISTERED" && data.plate_number) {
           setUnregPopup({ plate: data.plate_number });
         }
       } catch {}
     };
-    const interval = setInterval(poll, 3000);
-    return () => clearInterval(interval);
-  }, []);
+    checkInitial();
+
+    const subscription = supabase
+      .channel('vehicle_entries_changes')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'vehicle_entries' },
+        (payload: any) => {
+          console.log("Supabase Realtime Payload: ", payload);
+          if (payload.new.status === 'UNREGISTERED' && payload.new.plate_number) {
+            setUnregPopup({ plate: payload.new.plate_number });
+          }
+        }
+      )
+      .subscribe((status) => {
+        console.log("Supabase Realtime Status:", status);
+      });
+
+    return () => {
+      supabase.removeChannel(subscription);
+    };
+  }, [userRole]);
 
   const handleSkip = async (plate: string) => {
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`}/anpr/entry-skip`, {
         method:  "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body:    JSON.stringify({ plate_number: plate }),
       });
       if (res.ok) {

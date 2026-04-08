@@ -11,7 +11,7 @@ export default function EntryForm() {
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`}/transactions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body: JSON.stringify({
           vehicle_number: vehicleNumber.toUpperCase(),
           material_name: material,

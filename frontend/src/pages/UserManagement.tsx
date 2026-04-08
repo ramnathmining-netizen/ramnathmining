@@ -44,7 +44,7 @@ export default function UserManagement() {
     try {
       const r = await fetch(`${API}/users`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body: JSON.stringify({
           full_name:        form.owner_name.trim(),
           transporter_name: form.transporter_name.trim(),
@@ -73,7 +73,7 @@ export default function UserManagement() {
     if (!newPassword.trim()) return;
     await fetch(`${API}/users/${resetModal.owner_id}/password`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
       body: JSON.stringify({ password: newPassword })
     });
     setResetModal(null); setNewPassword("");
@@ -217,6 +217,7 @@ export default function UserManagement() {
                   <td className="px-8 py-5">
                     <span className={`px-4 py-1 rounded-xl font-black text-sm uppercase ${
                       o.role === "admin"    ? "bg-red-700/20 text-red-600" :
+                      o.role === "local"    ? "bg-red-700/20 text-red-600" :
                       o.role === "operator" ? "bg-red-700/20 text-red-600" :
                                              "bg-green-500/20 text-green-400"
                     }`}>{o.role}</span>

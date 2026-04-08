@@ -3,20 +3,20 @@ import { useState, useEffect } from "react";
 interface SidebarProps {
   activePage: string;
   setActivePage: (page: string) => void;
-  userRole: "admin" | "operator" | "client";
+  userRole: "admin" | "local" | "client" | "operator";
   isOpen: boolean;
   onClose: () => void;
 }
 
 const NAV_ITEMS = [
-  { id:"dashboard", label:"Live Monitor",    icon:"📡", roles:["admin","operator"],          bg:"#af2830", color:"#ffffff" },
-  { id:"manual",    label:"Manual Entry",    icon:"⌨️",  roles:["admin","operator"],          bg:"#af2830", color:"#ffffff" },
-  { id:"rates",     label:"Material Rates",       icon:"💰", roles:["admin"],                              bg:"#af2830", color:"#ffffff" },
-  { id:"fleet",     label:"Fleet Register",       icon:"🚛", roles:["admin","operator"],                   bg:"#af2830", color:"#ffffff" },
-  { id:"reports",   label:"Report Center",        icon:"📊", roles:["admin","operator","client"],          bg:"#af2830", color:"#ffffff" },
-  { id:"pending",   label:"Pending Payments",     icon:"💸", roles:["admin","operator"],                   bg:"#af2830", color:"#ffffff" },
-  { id:"history",   label:"Vehicle History",      icon:"🔍", roles:["admin","operator"],                   bg:"#af2830", color:"#ffffff" },
-  { id:"users",     label:"New User Registration",icon:"👥", roles:["admin","operator"],                   bg:"#af2830", color:"#ffffff" },
+  { id:"dashboard", label:"Live Monitor",    icon:"📡", roles:["admin","local","operator"], bg:"#af2830", color:"#ffffff" },
+  { id:"manual",    label:"Manual Entry",    icon:"⌨️",  roles:["local"],                  bg:"#af2830", color:"#ffffff" },
+  { id:"rates",     label:"Material Rates",       icon:"💰", roles:["admin","local"],          bg:"#af2830", color:"#ffffff" },
+  { id:"fleet",     label:"Fleet Register",       icon:"🚛", roles:["local"],                  bg:"#af2830", color:"#ffffff" },
+  { id:"reports",   label:"Report Center",        icon:"📊", roles:["admin","local","client","operator"], bg:"#af2830", color:"#ffffff" },
+  { id:"pending",   label:"Pending Payments",     icon:"💸", roles:["admin","local","operator"], bg:"#af2830", color:"#ffffff" },
+  { id:"history",   label:"Vehicle History",      icon:"🔍", roles:["admin","local","operator"], bg:"#af2830", color:"#ffffff" },
+  { id:"users",     label:"User Management",      icon:"👥", roles:["admin","local","operator"], bg:"#af2830", color:"#ffffff" },
 ];
 
 export default function Sidebar({ activePage, setActivePage, userRole, isOpen, onClose }: SidebarProps) {

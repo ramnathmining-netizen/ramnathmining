@@ -12,7 +12,7 @@ export default function EntryWeightButton({ transactionId, onSuccess }: Props) {
         `${import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`}/weighbridge/record?transaction_id=${transactionId}&mode=ENTRY`,
         {
           method: "POST",
-          headers: {
+          headers: { "ngrok-skip-browser-warning": "69420",
             "Content-Type": "application/json",
           },
         }

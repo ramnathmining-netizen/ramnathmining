@@ -73,7 +73,7 @@ export default function RateManager() {
     try {
       const res = await fetch(`${API}/material/royalty-rates`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body: JSON.stringify({ material_id, tyre_count, royalty_rate: parseFloat(value) }),
       });
       if (!res.ok) throw new Error((await res.json()).detail);
@@ -95,7 +95,7 @@ export default function RateManager() {
     try {
       const res = await fetch(`${API}/material/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body: JSON.stringify({ material_name: editName.trim(), rate_per_kg: parseFloat(editRate) }),
       });
       if (!res.ok) throw new Error((await res.json()).detail);
@@ -146,7 +146,7 @@ export default function RateManager() {
     try {
       const res = await fetch(`${API}/material`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body: JSON.stringify({ material_name: newName.trim(), rate_per_kg: parseFloat(newRate) }),
       });
       if (!res.ok) throw new Error((await res.json()).detail);
