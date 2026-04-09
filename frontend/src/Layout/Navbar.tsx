@@ -1,9 +1,10 @@
 interface NavbarProps {
   username: string;
   onMenuClick?: () => void; // optional, kept for compatibility
+  onLogout?: () => void;
 }
 
-export default function Navbar({ username, onMenuClick }: NavbarProps) {
+export default function Navbar({ username, onMenuClick, onLogout }: NavbarProps) {
   return (
     <div className="px-4 sm:px-6" style={{
       height: 56,
@@ -38,6 +39,11 @@ export default function Navbar({ username, onMenuClick }: NavbarProps) {
         <span style={{ color: "#525f7f", fontWeight: 700, fontSize: 14, textTransform: "uppercase", letterSpacing: 1 }}>
           {username}
         </span>
+        {onLogout && (
+          <button onClick={onLogout} style={{ background:"transparent", border:"none", marginLeft:8, cursor:"pointer", fontSize:14, color:"#af2830", fontWeight:900, textTransform:"uppercase" }}>
+            Logout
+          </button>
+        )}
       </div>
     </div>
   );

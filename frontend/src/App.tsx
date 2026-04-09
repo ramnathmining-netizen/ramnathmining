@@ -20,9 +20,24 @@ interface User {
 }
 
 export default function App() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(() => {
+    const s = localStorage.getItem("mining_session");
+    if (s) {
+      try { return JSON.parse(s); } catch {}
+    }
+    return null;
+  });
 
-  const [activePage,   setActivePage]   = useState("dashboard");
+  const [activePage,   setActivePage]   = useState(() => {
+    const s = localStorage.getItem("mining_session");
+    if (s) {
+      try {
+        const u = JSON.parse(s);
+        if (u.role === "client") return "reports";
+      } catch {}
+    }
+    return "dashboard";
+  });
   const [slipData,     setSlipData]     = useState<any>(null);
   const [sidebarOpen,  setSidebarOpen]  = useState(false);
   const [prefillPlate, setPrefillPlate] = useState<string | undefined>(undefined);
@@ -58,7 +73,10 @@ export default function App() {
       />
 
       <div className="flex-1 flex flex-col min-w-0">
-        <Navbar username={user.username} onMenuClick={() => setSidebarOpen(true)} />
+        <Navbar username={user.username} onMenuClick={() => setSidebarOpen(true)} onLogout={() => {
+          localStorage.removeItem("mining_session");
+          setUser(null);
+        }} />
 
         <main className="flex-1 overflow-y-auto p-4 md:p-10 bg-gray-50 custom-scrollbar">
 
