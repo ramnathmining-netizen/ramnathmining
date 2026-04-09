@@ -5,14 +5,13 @@ interface NavbarProps {
 
 export default function Navbar({ username, onMenuClick }: NavbarProps) {
   return (
-    <div style={{
+    <div className="px-4 sm:px-6" style={{
       height: 56,
       background: "#ffffff",
       borderBottom: "1px solid #e9ecef",
       display: "flex",
       alignItems: "center",
       justifyContent: "space-between",
-      padding: "0 24px",
       flexShrink: 0,
     }}>
       {/* Hamburger */}
@@ -23,8 +22,11 @@ export default function Navbar({ username, onMenuClick }: NavbarProps) {
       </button>
 
       {/* Brand */}
-      <span style={{ color: "#af2830", fontWeight: 900, fontSize: 15, textTransform: "uppercase", letterSpacing: 3 }}>
+      <span className="hidden sm:inline" style={{ color: "#af2830", fontWeight: 900, fontSize: 15, textTransform: "uppercase", letterSpacing: 3 }}>
         Ramnath Mining — Gate Control
+      </span>
+      <span className="inline sm:hidden" style={{ color: "#af2830", fontWeight: 900, fontSize: 15, textTransform: "uppercase", letterSpacing: 2 }}>
+        Ramnath
       </span>
 
       {/* User badge */}

@@ -171,7 +171,7 @@ export default function RateManager() {
       )}
 
       {/* Page header */}
-      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 style={{ color:"#32325d", fontSize:30, fontWeight:900, textTransform:"uppercase", margin:0 }}>Material Rate Manager</h1>
           <p style={{ color:"#8898aa", fontSize:16, fontWeight:600, marginTop:6 }}>Connected to live database — edits apply instantly to billing</p>
@@ -186,7 +186,7 @@ export default function RateManager() {
         <div style={{ padding:"18px 24px", borderBottom:"1px solid #e9ecef", background:"#f6f9fc" }}>
           <span style={{ color:"#af2830", fontSize:20, fontWeight:900, textTransform:"uppercase" }}>➕ Add New Material</span>
         </div>
-        <div style={{ padding:24, display:"grid", gridTemplateColumns:"1fr 1fr auto", gap:20, alignItems:"flex-end" }}>
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-5 items-end p-6">
           <div>
             <label style={lbl}>Material Name</label>
             <input style={{ ...inp, width:"100%" }} type="text" value={newName}
@@ -208,7 +208,7 @@ export default function RateManager() {
 
       {/* Table */}
       <div style={{ background:"#ffffff", borderRadius:18, border:"1px solid #e9ecef", overflow:"hidden", boxShadow:"0 5px 15px rgba(0,0,0,.05)" }}>
-        <div style={{ padding:"18px 24px", borderBottom:"1px solid #e9ecef", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+        <div className="p-4 sm:p-6 border-b border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <span style={{ color:"#32325d", fontSize:22, fontWeight:900, textTransform:"uppercase" }}>All Material Rates</span>
           <span style={{ color:"#8898aa", fontSize:17, fontWeight:700 }}>{materials.length} materials in DB</span>
         </div>
@@ -299,13 +299,13 @@ export default function RateManager() {
 
       {/* Royalty Rates Flat Table & Add Form */}
       <div style={{ background:"#ffffff", borderRadius:18, border:"1px solid #e9ecef", overflow:"hidden", boxShadow:"0 5px 15px rgba(0,0,0,.05)" }}>
-        <div style={{ padding:"18px 24px", borderBottom:"1px solid #e9ecef", display:"flex", alignItems:"center", justifyContent:"space-between", background:"#f6f9fc" }}>
+        <div className="p-4 sm:p-6 border-b border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between bg-gray-50 gap-2">
           <span style={{ color:"#32325d", fontSize:22, fontWeight:900, textTransform:"uppercase" }}>👑 Royalty Rates List</span>
           <span style={{ color:"#8898aa", fontSize:17, fontWeight:700 }}>{royaltyRates.length} royalty rates in DB</span>
         </div>
 
         {/* Add new royalty rate form */}
-        <div style={{ padding:24, display:"grid", gridTemplateColumns:"1fr 1fr 1fr auto", gap:20, alignItems:"flex-end", borderBottom:"1px solid #e9ecef" }}>
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-5 items-end p-6 border-b border-gray-200">
           <div>
             <label style={lbl}>Material</label>
             <select style={{ ...inp, width:"100%" }} value={newRoyaltyMat} onChange={e => setNewRoyaltyMat(e.target.value)}>

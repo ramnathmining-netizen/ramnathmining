@@ -105,20 +105,22 @@ export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending,
 
       {/* ── NEW VEHICLE POPUP ── */}
       {unregPopup && (
-        <div style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,0.82)",display:"flex",alignItems:"center",justifyContent:"center"}}>
-          <div style={{background:"#ffffff",border:"1px solid #e9ecef",borderRadius:20,padding:40,minWidth:420,boxShadow:"0 15px 35px rgba(50,50,93,.1),0 5px 15px rgba(0,0,0,.07)",textAlign:"center"}}>
+        <div className="p-4" style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,0.82)",display:"flex",alignItems:"center",justifyContent:"center"}}>
+          <div className="w-full sm:w-[90%] max-w-[420px]" style={{background:"#ffffff",border:"1px solid #e9ecef",borderRadius:20,padding:30,boxShadow:"0 15px 35px rgba(50,50,93,.1),0 5px 15px rgba(0,0,0,.07)",textAlign:"center"}}>
             <div style={{fontSize:52,marginBottom:12}}>🚨</div>
             <div style={{color:"#af2830",fontSize:20,fontWeight:900,textTransform:"uppercase",letterSpacing:2,marginBottom:8}}>New Vehicle Arrived</div>
             <div style={{color:"#32325d",fontSize:28,fontWeight:900,fontFamily:"monospace",letterSpacing:4,marginBottom:10}}>{unregPopup.plate}</div>
             <div style={{color:"#8898aa",fontSize:15,fontWeight:600,marginBottom:28}}>This vehicle is not registered in the fleet.<br/>Do you want to register it or allow entry?</div>
-            <div style={{display:"flex",gap:16,justifyContent:"center"}}>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button
                 onClick={() => { onRegisterPlate?.(unregPopup.plate); setUnregPopup(null); }}
+                className="w-full sm:w-auto"
                 style={{padding:"14px 28px",borderRadius:12,background:"#af2830",border:"none",color:"#ffffff",fontSize:16,fontWeight:900,cursor:"pointer",textTransform:"uppercase"}}>
                 ✅ Register
               </button>
               <button
                 onClick={() => handleSkip(unregPopup.plate)}
+                className="w-full sm:w-auto"
                 style={{padding:"14px 28px",borderRadius:12,background:"transparent",border:"1px solid #dee2e6",color:"#8898aa",fontSize:16,fontWeight:900,cursor:"pointer",textTransform:"uppercase"}}>
                 ❌ Weight Only
               </button>
@@ -129,43 +131,43 @@ export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending,
       
       {/* --- KPI SECTION: Jumbo Numbers --- */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="bg-white border-0 p-10 rounded-2xl border border-gray-100" style={{boxShadow:"0 15px 35px rgba(50,50,93,.1),0 5px 15px rgba(0,0,0,.07)"}}>
+        <div className="bg-white border-0 p-6 sm:p-10 rounded-2xl border border-gray-100" style={{boxShadow:"0 15px 35px rgba(50,50,93,.1),0 5px 15px rgba(0,0,0,.07)"}}>
           <h4 className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-4">Live Yard Count</h4>
-          <p className="text-7xl font-mono font-black text-gray-800 leading-none">
+          <p className="text-5xl sm:text-7xl font-mono font-black text-gray-800 leading-none">
              {transactions.filter(t => t.status !== "COMPLETED").length.toString().padStart(2, '0')}
           </p>
         </div>
         
-        <div className="bg-white border-0 p-10 rounded-2xl border border-gray-100" style={{boxShadow:"0 15px 35px rgba(50,50,93,.1),0 5px 15px rgba(0,0,0,.07)"}}>
+        <div className="bg-white border-0 p-6 sm:p-10 rounded-2xl border border-gray-100" style={{boxShadow:"0 15px 35px rgba(50,50,93,.1),0 5px 15px rgba(0,0,0,.07)"}}>
           <h4 className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-4">Total Tonnage</h4>
           <div className="flex items-baseline gap-4">
-            <p className="text-7xl font-mono font-black text-gray-800 leading-none">
+            <p className="text-5xl sm:text-7xl font-mono font-black text-gray-800 leading-none">
               {(transactions.reduce((acc, t) => acc + (t.net_weight || 0), 0)).toFixed(1)}
             </p>
-            <span className="text-green-500 text-3xl font-black uppercase">Tons</span>
+            <span className="text-green-500 text-xl sm:text-3xl font-black uppercase">Tons</span>
           </div>
         </div>
 
         <div 
-           className="bg-white border-t-8 border-red-500 p-10 rounded-2xl shadow-md border border-gray-200 cursor-pointer hover:bg-red-50 transition-colors"
+           className="bg-white border-t-8 border-red-500 p-6 sm:p-10 rounded-2xl shadow-md border border-gray-200 cursor-pointer hover:bg-red-50 transition-colors"
            onClick={() => onViewPending && onViewPending()}
         >
           <h4 className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-4">Pending Payments</h4>
-          <p className="text-7xl font-mono font-black text-red-500 leading-none">{pendingCount}</p>
+          <p className="text-5xl sm:text-7xl font-mono font-black text-red-500 leading-none">{pendingCount}</p>
         </div>
       </div>
 
       {/* --- LIVE MONITOR FULL WIDTH TABLE --- */}
       <div className="bg-white rounded-2xl overflow-hidden pb-20" style={{boxShadow:"0 15px 35px rgba(50,50,93,.1),0 5px 15px rgba(0,0,0,.07)"}}>
-        <div className="bg-white px-12 py-6 border-b border-gray-100 flex justify-between items-center">
-          <span className="text-gray-700 font-bold text-xl uppercase tracking-widest">Live Traffic Monitor</span>
-          <div className="flex items-center gap-4 bg-red-50 px-6 py-3 rounded-full border border-red-100">
+        <div className="bg-white p-6 sm:px-12 sm:py-6 border-b border-gray-100 flex flex-col sm:flex-row gap-4 sm:gap-0 justify-between sm:items-center">
+          <span className="text-gray-700 font-bold text-lg sm:text-xl uppercase tracking-widest">Live Traffic Monitor</span>
+          <div className="flex items-center gap-4 bg-red-50 px-6 py-3 rounded-full border border-red-100 w-fit">
             <span className="animate-pulse h-4 w-4 rounded-full bg-red-700"></span>
-            <span className="text-red-700 font-mono text-base uppercase font-bold tracking-[0.2em]">Vision_Active</span>
+            <span className="text-red-700 font-mono text-sm sm:text-base uppercase font-bold tracking-[0.2em]">Vision_Active</span>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="bg-gray-50 text-gray-400 text-xs font-bold uppercase tracking-widest">
@@ -265,6 +267,51 @@ export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending,
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* --- MOBILE CARDS VIEW --- */}
+        <div className="lg:hidden flex flex-col divide-y divide-gray-100">
+          {transactions.map((t) => (
+            <div key={t.transaction_id} className="p-6 flex flex-col gap-4">
+              <div className="flex justify-between items-start">
+                <div>
+                  <div className="text-lg font-bold text-gray-700 uppercase">{t.plate_number || "—"}</div>
+                  <div className="text-sm text-gray-400 font-bold uppercase mt-1">{t.transporter_name || "—"}</div>
+                </div>
+                <div className="text-right">
+                  <span className={`px-3 py-1 rounded-full text-xs font-black uppercase border-2 inline-block ${
+                    t.status === 'COMPLETED' ? 'bg-green-500/10 text-green-500 border-green-500/30' : 'bg-red-700/10 text-red-600 border-red-700/30'
+                  }`}>
+                    {t.status}
+                  </span>
+                  <div className="font-mono text-red-700 text-sm font-bold mt-2">#{t.transaction_id.toString().padStart(3,'0')}</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-xl">
+                <div>
+                  <div className="text-xs text-gray-400 font-bold uppercase mb-1">Time</div>
+                  <div className="text-sm font-bold text-gray-600 font-mono">{t.entry_time ? new Date(t.entry_time).toLocaleDateString('en-IN') : "—"}</div>
+                  <div className="text-sm text-red-600 font-bold font-mono">{t.entry_time ? new Date(t.entry_time).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : "—"}</div>
+                </div>
+                <div>
+                  <div className="text-xs text-gray-400 font-bold uppercase mb-1">Net Wt</div>
+                  <span className="bg-green-50 px-3 py-1 rounded-lg text-green-600 border border-green-100 font-mono font-bold text-sm">
+                    {t.net_weight ?? "—"}
+                  </span>
+                </div>
+              </div>
+
+              {t.status === 'COMPLETED' && (
+                <button
+                  onClick={() => setSlipData(t)}
+                  className="w-full bg-yellow-500 hover:bg-yellow-400 text-slate-950 text-sm font-black py-3 px-6 rounded-xl uppercase shadow-md border-b-4 border-yellow-700 mt-2"
+                >
+                  🔁 Print Receipt
+                </button>
+              )}
+            </div>
+          ))}
         </div>
       </div>
     </div>

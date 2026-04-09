@@ -57,10 +57,10 @@ export default function PendingPayments() {
 
       {/* LIST */}
       <div className="bg-white rounded-2xl overflow-hidden pb-10 shadow-sm border border-gray-100">
-        <div className="bg-white px-8 py-6 border-b border-gray-100">
-          <span className="text-gray-700 font-bold text-xl uppercase tracking-widest">Payment Defaulters List</span>
+        <div className="bg-white px-6 sm:px-8 py-6 border-b border-gray-100">
+          <span className="text-gray-700 font-bold text-lg sm:text-xl uppercase tracking-widest">Payment Defaulters List</span>
         </div>
-        <div className="overflow-x-auto">
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="bg-gray-50 text-gray-400 text-xs font-bold uppercase tracking-widest">
@@ -98,6 +98,43 @@ export default function PendingPayments() {
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* MOBILE CARDS VIEW */}
+        <div className="lg:hidden flex flex-col divide-y divide-gray-100">
+          {data.rows.length === 0 ? (
+            <div className="text-center py-10 text-gray-400 font-bold font-mono text-lg">✅ No pending payments found.</div>
+          ) : data.rows.map((row) => (
+            <div key={row.transaction_id} className="p-5 flex flex-col gap-4">
+              <div className="flex justify-between items-start">
+                <div>
+                  <div className="text-lg font-bold text-gray-700 uppercase">{row.vehicle_number}</div>
+                  <div className="text-sm font-bold uppercase text-gray-500 mt-1">{row.transporter}</div>
+                </div>
+                <div className="text-right">
+                  <div className="font-mono text-red-500 text-lg font-bold">#{row.transaction_id.toString().padStart(3,'0')}</div>
+                  <div className="text-xs text-gray-400 font-mono mt-1">{row.date}</div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <div>
+                  <p className="text-xs text-gray-400 font-bold uppercase">Net Wt</p>
+                  <p className="text-sm font-mono font-bold text-gray-700">{row.net_weight_kg} tonne</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-400 font-bold uppercase text-right">Amount Due</p>
+                  <p className="text-lg font-mono font-black text-red-500 text-right">₹{Number(row.total_amount).toLocaleString('en-IN')}</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => handleMarkPaid(row.transaction_id)}
+                disabled={loadingAction === row.transaction_id}
+                className="w-full bg-green-500 hover:bg-green-400 text-white text-sm font-black py-4 rounded-xl uppercase shadow-md active:scale-95 border-b-4 border-green-700 disabled:opacity-50 mt-1"
+              >
+                {loadingAction === row.transaction_id ? "Saving..." : "✅ Mark Paid"}
+              </button>
+            </div>
+          ))}
         </div>
       </div>
     </div>

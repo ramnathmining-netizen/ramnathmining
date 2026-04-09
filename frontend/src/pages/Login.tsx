@@ -41,14 +41,8 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       <div style={{ position:'absolute', top:-80, right:-80, width:320, height:320, borderRadius:'50%', background:'rgba(255,255,255,0.05)', pointerEvents:'none' }} />
       <div style={{ position:'absolute', bottom:-100, left:-60, width:400, height:400, borderRadius:'50%', background:'rgba(255,255,255,0.04)', pointerEvents:'none' }} />
 
-      <div style={{
-        width: '100%', maxWidth: 460,
-        background: '#ffffff',
-        borderRadius: 20,
-        padding: '48px 40px',
+      <div className="w-[92%] max-w-[460px] bg-white rounded-[20px] p-8 sm:p-12 relative pointer-events-auto" style={{
         boxShadow: '0 50px 100px rgba(50,50,93,.25), 0 30px 60px rgba(0,0,0,.3)',
-        pointerEvents: 'auto',
-        position: 'relative',
       }}>
         {/* Logo / brand */}
         <div style={{ textAlign: 'center', marginBottom: 36 }}>

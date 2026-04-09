@@ -60,7 +60,7 @@ export default function App() {
       <div className="flex-1 flex flex-col min-w-0">
         <Navbar username={user.username} onMenuClick={() => setSidebarOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto p-10 bg-gray-50 custom-scrollbar">
+        <main className="flex-1 overflow-y-auto p-4 md:p-10 bg-gray-50 custom-scrollbar">
 
           {/* ── ADMIN (Online) ── */}
           {is("dashboard")  && isAdmin    && <Dashboard setSlipData={setSlipData} userRole={role} onViewPending={() => setActivePage("pending")} />}

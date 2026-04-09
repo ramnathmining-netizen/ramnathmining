@@ -211,8 +211,9 @@ export default function Reports({ transporterFilter, setSlipData }: { transporte
     const totalPending = data.rows.filter((r: any) => r.payment_status === "PENDING").reduce((s: number, r: any) => s + (parseFloat(r.total_amount) || 0), 0);
 
     return (
-      <div className="overflow-x-auto rounded-[30px] border-4 border-gray-200">
-        <table className="w-full text-left">
+      <div className="rounded-2xl sm:rounded-[30px] border-2 sm:border-4 border-gray-200">
+        <div className="hidden lg:block overflow-x-auto w-full">
+          <table className="w-full text-left">
           <thead>
             <tr className="bg-gray-100 text-red-700 text-xl font-black uppercase">
               {HEADERS.map(h => <th key={h} className="p-5 border-b-4 border-gray-200 whitespace-nowrap">{h}</th>)}
@@ -267,27 +268,80 @@ export default function Reports({ transporterFilter, setSlipData }: { transporte
             </tr>
           </tfoot>
         </table>
+        </div>
+
+        {/* MOBILE CARDS VIEW */}
+        <div className="lg:hidden flex flex-col divide-y divide-gray-200">
+          {data.rows.map((r: any) => (
+            <div key={r.transaction_id} className="p-4 flex flex-col gap-3">
+              <div className="flex justify-between items-start">
+                <div>
+                  <div className="text-lg font-bold uppercase text-red-600">{r.vehicle_number}</div>
+                  <div className="text-sm font-bold uppercase text-gray-500 mt-1">{r.transporter}</div>
+                </div>
+                <div className="text-right">
+                  <span className={`px-2 py-1 rounded-lg text-xs font-black ${r.payment_status === "PAID" ? "bg-green-500/20 text-green-600" : "bg-red-500/20 text-red-600"}`}>
+                    {r.payment_status}
+                  </span>
+                  <div className="font-mono text-gray-500 text-xs font-bold mt-2">{r.date}</div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2 bg-gray-50 p-3 rounded-xl border border-gray-100">
+                <div>
+                  <p className="text-xs text-gray-400 font-bold uppercase">Net Wt</p>
+                  <p className="text-sm font-bold text-red-600">{fmt(r.net_weight_kg)} t</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-400 font-bold uppercase text-right">Amount</p>
+                  <p className="text-sm font-bold text-green-600 text-right">₹{fmt(r.total_amount)}</p>
+                </div>
+              </div>
+              <div className="text-xs text-gray-500 font-bold bg-gray-100 p-2 rounded-lg">
+                Material: {r.material} @ ₹{fmt(r.material_rate)}/t
+              </div>
+              {setSlipData && (
+                <button
+                  onClick={() => setSlipData(r)}
+                  className="w-full bg-yellow-500 hover:bg-yellow-400 text-slate-950 text-xs font-black py-2 rounded-xl uppercase transition-all mt-1"
+                >
+                  🖨️ View Slip
+                </button>
+              )}
+            </div>
+          ))}
+          {/* Mobile Totals Footer */}
+          <div className="p-4 bg-gray-100 border-t-4 border-red-600 flex flex-col gap-2">
+            <div className="flex justify-between items-center text-sm font-black text-gray-800 uppercase">
+              <span>Total Revenue:</span>
+              <span className="font-mono text-lg">₹{fmt(totalAmt)}</span>
+            </div>
+            <div className="flex justify-between text-xs font-bold">
+              <span className="text-green-600">Paid: ₹{fmt(totalPaid)}</span>
+              <span className="text-red-600">Due: ₹{fmt(totalPending)}</span>
+            </div>
+          </div>
+        </div>
       </div>
     );
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8 space-y-10 animate-in fade-in duration-700 pb-20">
+    <div className="min-h-screen bg-gray-100 p-4 sm:p-8 space-y-6 sm:space-y-10 animate-in fade-in duration-700 pb-20">
 
       {/* CLIENT banner — shows whose reports they are viewing */}
       {transporterFilter && (
         <div className="space-y-4">
-          <div className="bg-green-500/10 border-2 border-green-500/40 rounded-3xl px-10 py-6 flex items-center justify-between">
-            <div className="flex items-center gap-6">
-              <span className="text-4xl">🏢</span>
+          <div className="bg-green-500/10 border-2 border-green-500/40 rounded-2xl sm:rounded-3xl p-4 sm:px-10 sm:py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4 sm:gap-6">
+              <span className="text-3xl sm:text-4xl">🏢</span>
               <div>
-                <p className="text-green-400 font-black uppercase tracking-widest text-sm">Viewing Reports For</p>
-                <p className="text-gray-800 font-black text-2xl uppercase">{transporterFilter}</p>
+                <p className="text-green-400 font-black uppercase tracking-widest text-xs sm:text-sm">Viewing Reports For</p>
+                <p className="text-gray-800 font-black text-xl sm:text-2xl uppercase">{transporterFilter}</p>
               </div>
             </div>
             <button
               onClick={() => { setShowPwForm(v => !v); setPwMsg(""); setPwError(""); }}
-              className="flex items-center gap-3 px-8 py-4 rounded-2xl bg-gray-100 hover:bg-gray-100 text-gray-800 font-black uppercase text-sm transition-all border-2 border-gray-300"
+              className="w-full sm:w-auto flex items-center justify-center gap-3 px-6 sm:px-8 py-3 sm:py-4 rounded-xl sm:rounded-2xl bg-gray-100 hover:bg-gray-100 text-gray-800 font-black uppercase text-xs sm:text-sm transition-all border-2 border-gray-300"
             >
               <span>🔑</span> Change Password
             </button>
@@ -325,7 +379,7 @@ export default function Reports({ transporterFilter, setSlipData }: { transporte
       )}
 
       {/* MENU — admin sees all 3, client sees only their 2 tabs */}
-      <div className={`grid gap-6 ${transporterFilter ? "grid-cols-2" : "grid-cols-3"}`}>
+      <div className={`grid gap-4 sm:gap-6 grid-cols-1 ${transporterFilter ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
         {[
           ...(transporterFilter ? [] : [{ id: "daily", label: "Daily Transactions", icon: "📅" }]),
           { id: "transporter", label: "My Trips",        icon: "🚛" },
@@ -345,7 +399,7 @@ export default function Reports({ transporterFilter, setSlipData }: { transporte
       </div>
 
       {/* FILTER PANEL — your original style */}
-      <div className="bg-white p-12 rounded-[40px] border-4 border-gray-200 shadow-2xl">
+      <div className="bg-white p-6 sm:p-12 rounded-3xl sm:rounded-[40px] border-4 border-gray-200 shadow-2xl">
         {/* TRANSPORTER DROPDOWN — shown above dates when transporter tab active */}
         {reportView === "transporter" && (
           <div className="mb-10">
@@ -401,40 +455,40 @@ export default function Reports({ transporterFilter, setSlipData }: { transporte
       </div>
 
       {/* RESULTS */}
-      <div className="bg-white rounded-[50px] border-4 border-gray-200 shadow-2xl overflow-hidden">
-        <div className="bg-gray-50 px-12 py-10 border-b-4 border-gray-200 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <span className="text-6xl">📋</span>
+      <div className="bg-white rounded-3xl sm:rounded-[50px] border-4 border-gray-200 shadow-2xl overflow-hidden">
+        <div className="bg-gray-50 p-6 sm:px-12 sm:py-10 border-b-4 border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 sm:gap-6">
+            <span className="text-4xl sm:text-6xl">📋</span>
             <div>
-              <h2 className="text-4xl font-black text-gray-800 uppercase tracking-tight">
+              <h2 className="text-xl sm:text-4xl font-black text-gray-800 uppercase tracking-tight">
                 {reportView === "daily" ? "Daily Transactions" : reportView === "transporter" ? `Transporter: ${selectedTransporter}` : "Pending Payments"}
               </h2>
-              <p className="text-red-700 text-xl font-bold uppercase tracking-widest">{fromDate} ➔ {toDate}</p>
+              <p className="text-red-700 text-sm sm:text-xl font-bold uppercase tracking-widest">{fromDate} ➔ {toDate}</p>
             </div>
           </div>
           {data?.rows?.length > 0 && (
-            <div className="flex gap-4">
+            <div className="flex gap-2 sm:gap-4 w-full sm:w-auto">
               <button
                 onClick={() => {
                   const title = reportView === "daily" ? "Daily Transactions" : reportView === "transporter" ? `Transporter - ${selectedTransporter}` : "Pending Payments";
                   downloadExcel(data.rows, title, fromDate, toDate);
                 }}
-                className="flex items-center gap-3 bg-green-700 hover:bg-green-600 text-gray-800 px-8 py-4 rounded-2xl font-black uppercase text-lg border-2 border-green-600 transition-colors">
-                <span className="text-2xl">📊</span> Excel
+                className="flex-1 sm:flex-none flex justify-center items-center gap-2 bg-green-700 hover:bg-green-600 text-white px-4 sm:px-8 py-3 sm:py-4 rounded-xl sm:rounded-2xl font-black uppercase text-sm sm:text-lg border-2 border-green-600 transition-colors">
+                <span className="text-lg sm:text-2xl">📊</span> Excel
               </button>
               <button
                 onClick={() => {
                   const title = reportView === "daily" ? "Daily Transactions" : reportView === "transporter" ? `Transporter - ${selectedTransporter}` : "Pending Payments";
                   downloadPDF(data.rows, title, fromDate, toDate);
                 }}
-                className="flex items-center gap-3 bg-red-700 hover:bg-red-600 text-gray-800 px-8 py-4 rounded-2xl font-black uppercase text-lg border-2 border-red-600 transition-colors">
-                <span className="text-2xl">📄</span> PDF
+                className="flex-1 sm:flex-none flex justify-center items-center gap-2 bg-red-700 hover:bg-red-600 text-white px-4 sm:px-8 py-3 sm:py-4 rounded-xl sm:rounded-2xl font-black uppercase text-sm sm:text-lg border-2 border-red-600 transition-colors">
+                <span className="text-lg sm:text-2xl">📄</span> PDF
               </button>
             </div>
           )}
         </div>
 
-        <div className="p-12">
+        <div className="p-4 sm:p-12">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-6">
               <div className="w-20 h-20 border-8 border-red-800 border-t-transparent rounded-full animate-spin"></div>
