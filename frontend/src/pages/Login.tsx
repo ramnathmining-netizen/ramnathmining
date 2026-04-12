@@ -9,6 +9,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,27 +99,42 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#525f7f', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>
               Access Key
             </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isLoading}
-              placeholder="••••••••"
-              style={{
-                width: '100%', boxSizing: 'border-box',
-                background: '#ffffff',
-                border: '1px solid #dee2e6',
-                borderRadius: 10,
-                padding: '14px 18px',
-                fontSize: 16, fontWeight: 600, color: '#32325d',
-                outline: 'none',
-                transition: 'border-color 0.2s, box-shadow 0.2s',
-                pointerEvents: 'auto', cursor: 'text',
-              }}
-              onFocus={e => { e.target.style.borderColor = '#af2830'; e.target.style.boxShadow = '0 0 0 3px rgba(94,114,228,.15)'; }}
-              onBlur={e => { e.target.style.borderColor = '#dee2e6'; e.target.style.boxShadow = 'none'; }}
-            />
+            <div style={{ position: 'relative' }}>
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
+                placeholder="••••••••"
+                style={{
+                  width: '100%', boxSizing: 'border-box',
+                  background: '#ffffff',
+                  border: '1px solid #dee2e6',
+                  borderRadius: 10,
+                  padding: '14px 46px 14px 18px',
+                  fontSize: 16, fontWeight: 600, color: '#32325d',
+                  outline: 'none',
+                  transition: 'border-color 0.2s, box-shadow 0.2s',
+                  pointerEvents: 'auto', cursor: 'text',
+                }}
+                onFocus={e => { e.target.style.borderColor = '#af2830'; e.target.style.boxShadow = '0 0 0 3px rgba(94,114,228,.15)'; }}
+                onBlur={e => { e.target.style.borderColor = '#dee2e6'; e.target.style.boxShadow = 'none'; }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
+                  background: 'none', border: 'none', padding: 0, margin: 0,
+                  cursor: 'pointer', outline: 'none', color: '#8898aa', fontSize: 18,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center'
+                }}
+                tabIndex={-1}
+              >
+                {showPassword ? "🙈" : "👁️"}
+              </button>
+            </div>
           </div>
 
           {error && (
