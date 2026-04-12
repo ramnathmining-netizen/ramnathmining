@@ -44,8 +44,9 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       const data = await response.json();
       if (response.ok) { onLogin(data); }
       else { setError(data.detail || "INVALID CREDENTIALS"); }
-    } catch (err) {
-      setError("SERVER ERROR: CHECK BACKEND STATUS");
+    } catch (err: any) {
+      const mode = isHardwareEnabled ? "LOCAL_MODE" : "CLOUD_MODE";
+      setError(`FATAL ERROR [${mode}]: ${err.message || String(err)}`);
     } finally {
       setIsLoading(false);
     }
