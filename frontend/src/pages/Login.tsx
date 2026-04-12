@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { supabase } from "../api/supabaseClient";
 
 interface LoginProps {
   onLogin: (userData: { username: string; role: 'admin' | 'local' | 'client' | 'operator'; transporter_name?: string }) => void;
@@ -16,7 +17,26 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     setError("");
     setIsLoading(true);
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`}/auth/login`, {
+      const isHardwareEnabled = import.meta.env.VITE_HARDWARE_MODE === 'true';
+
+      if (!isHardwareEnabled) {
+        // Serverless (Vercel) Mode - Query Supabase directly
+        const { data, error: sbError } = await supabase.from('users').select('*, roles(role_name)').eq('username', username).single();
+        if (sbError || !data || data.password_hash !== password) {
+            setError("INVALID CREDENTIALS");
+            setIsLoading(false);
+            return;
+        }
+        onLogin({
+            username: data.username,
+            role: data.roles?.role_name || 'admin',
+            transporter_name: data.transporter_name
+        });
+        return;
+      }
+
+      // Local Hardware Mode - Query Python Backend
+      const response = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/auth/login`, {
         method: "POST",
         headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),

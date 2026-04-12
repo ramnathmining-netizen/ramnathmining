@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { supabase } from "../api/supabaseClient";
 
 interface Material {
   material_id: string;
@@ -43,9 +44,16 @@ export default function RateManager() {
     setTimeout(() => setToast(null), 3000);
   };
 
+  const isHardwareEnabled = import.meta.env.VITE_HARDWARE_MODE === 'true';
+
   const load = async () => {
     setLoading(true);
     try {
+      if (!isHardwareEnabled) {
+        const { data } = await supabase.from('materials').select('*');
+        setMaterials(data || []);
+        return;
+      }
       const res = await fetch(`${API}/material`, { headers: { "ngrok-skip-browser-warning": "69420" } });
       const d = await res.json(); setMaterials(Array.isArray(d) ? d : []);
     } catch { showToast("Failed to load materials", false); }
@@ -54,6 +62,11 @@ export default function RateManager() {
 
   const loadRoyaltyRates = async () => {
     try {
+      if (!isHardwareEnabled) {
+        const { data } = await supabase.from('royalty_rates').select('*');
+        setRoyaltyRates(data || []);
+        return;
+      }
       const res = await fetch(`${API}/material/royalty-rates`, { headers: { "ngrok-skip-browser-warning": "69420" } });
       const d = await res.json(); setRoyaltyRates(Array.isArray(d) ? d : []);
     } catch { showToast("Failed to load royalty rates", false); }
