@@ -1,7 +1,7 @@
-
 #######################  Vehicle table etries ##########################
 from pydantic import BaseModel
 from typing import Optional
+from uuid import UUID
 
 class VehicleCreate(BaseModel):
     plate_number:     str
@@ -12,7 +12,7 @@ class VehicleCreate(BaseModel):
     is_registered:    bool          = True
 
 class VehicleResponse(BaseModel):
-    vehicle_id:       int
+    vehicle_id:       UUID
     plate_number:     str
     transporter_name: Optional[str] = None
     owner_name:       Optional[str] = None
@@ -21,7 +21,7 @@ class VehicleResponse(BaseModel):
     is_registered:    bool          = True
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 #######################  Transaction table etries ##########################
 
@@ -33,22 +33,8 @@ class TransactionEntry(BaseModel):
 class TransactionExit(BaseModel):
     plate_number: str
 
-class TransactionResponse(BaseModel):
-    transaction_id: int
-    vehicle_id: int
-    entry_time: datetime | None
-    exit_time: datetime | None
-    status: str
 
-    class Config:
-        orm_mode = True
-
-
-################################# Vehicle Entry Schema ##############################
-
-from pydantic import BaseModel
-from datetime import datetime
-from uuid import UUID
+################################ Vehicle Entry Schema ##############################
 
 class EntryResponse(BaseModel):
     id: UUID
@@ -62,11 +48,8 @@ class EntryResponse(BaseModel):
 
 ################################ Exit Wight API Schema ###################################
 
-from pydantic import BaseModel
-from typing import Optional
-
 class ExitWeightRequest(BaseModel):
-    transaction_id: int
+    transaction_id: UUID
     exit_weight: float
     lease_name: Optional[str] = None
     destination_place: Optional[str] = None
@@ -74,7 +57,7 @@ class ExitWeightRequest(BaseModel):
 
 
 class ExitWeightResponse(BaseModel):
-    transaction_id:  int
+    transaction_id:  UUID
     entry_weight:    float
     exit_weight:     float
     net_weight:      float
@@ -99,10 +82,9 @@ class UserResponse(BaseModel):
     class Config:
         from_attributes = True
 
-# Check F:\minin_ai_system\backend\app\schemas.py
-
 class TransactionResponse(BaseModel):
-    transaction_id:      int
+    transaction_id:      UUID
+    vehicle_id:          Optional[UUID]  = None
     plate_number:        Optional[str]   = None
     transporter_name:    Optional[str]   = None
     owner_name:          Optional[str]   = None
@@ -114,7 +96,7 @@ class TransactionResponse(BaseModel):
     material_type:       Optional[str]   = None
     entry_material_type: Optional[str]   = None
     exit_material_type:  Optional[str]   = None
-    exit_material_id:    Optional[int]   = None
+    exit_material_id:    Optional[UUID]  = None
     rate_per_kg:         Optional[float] = None
     total_amount:        Optional[float] = None
     total_amount_final:  Optional[float] = None

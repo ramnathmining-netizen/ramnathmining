@@ -20,12 +20,8 @@ start /min "Material_Engine" cmd /k "call venv\Scripts\activate.bat && cd ai_ser
 echo [3/5] Starting System Backend...
 start /min "Backend_API" cmd /k "call venv\Scripts\activate.bat && cd backend && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"
 
-:: [4] Start Ngrok
-echo [4/5] Starting Ngrok Tunnel...
-start /min "Ngrok_Tunnel" cmd /k "ngrok.exe http --url=cacoethic-indiscriminatingly-delaney.ngrok-free.dev 8000"
-
-:: [5] Launch Frontend
-echo [5/5] Opening User Dashboard...
+:: [4] Launch Frontend
+echo [4/4] Opening User Dashboard...
 start "Frontend Vite" cmd /k "cd frontend && npm run dev"
 timeout /t 5
 start http://localhost:5173

@@ -10,9 +10,9 @@ interface SidebarProps {
 
 const NAV_ITEMS = [
   { id:"dashboard", label:"Live Monitor",    icon:"📡", roles:["admin","local","operator"], bg:"#af2830", color:"#ffffff" },
-  { id:"manual",    label:"Manual Entry",    icon:"⌨️",  roles:["local"],                  bg:"#af2830", color:"#ffffff" },
+  { id:"manual",    label:"Manual Entry",    icon:"⌨️",  roles:["admin","local"],                  bg:"#af2830", color:"#ffffff" },
   { id:"rates",     label:"Material Rates",       icon:"💰", roles:["admin","local"],          bg:"#af2830", color:"#ffffff" },
-  { id:"fleet",     label:"Fleet Register",       icon:"🚛", roles:["local"],                  bg:"#af2830", color:"#ffffff" },
+  { id:"fleet",     label:"Fleet Register",       icon:"🚛", roles:["admin","local"],                  bg:"#af2830", color:"#ffffff" },
   { id:"reports",   label:"Report Center",        icon:"📊", roles:["admin","local","client","operator"], bg:"#af2830", color:"#ffffff" },
   { id:"pending",   label:"Pending Payments",     icon:"💸", roles:["admin","local","operator"], bg:"#af2830", color:"#ffffff" },
   { id:"history",   label:"Vehicle History",      icon:"🔍", roles:["admin","local","operator"], bg:"#af2830", color:"#ffffff" },

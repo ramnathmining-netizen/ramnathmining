@@ -12,8 +12,8 @@ supabase: Client | None = None
 if SUPABASE_URL and SUPABASE_KEY:
     try:
         supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
-        print("✅ Supabase client initialized.")
+        print("[OK] Supabase client initialized.")
     except Exception as e:
-        print(f"❌ Failed to initialize Supabase client: {e}")
+        print(f"[ERROR] Failed to initialize Supabase client: {e}")
 else:
-    print("⚠️ SUPABASE_URL or SUPABASE_KEY not found in environment variables.")
+    print("[WARN] SUPABASE_URL or SUPABASE_KEY not found in environment variables.")

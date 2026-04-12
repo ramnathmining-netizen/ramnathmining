@@ -12,14 +12,37 @@ from fastapi import FastAPI, Depends, HTTPException
 from app.database import SessionLocal, engine
 
 from app import models, schemas, crud
-import app.sync_service # 🔥 Bootstraps the SQLAlchemy Supabase Sync hooks
+from app.sync_manager import push_pending_syncs, pull_supabase_updates, prune_images
 from app.material_api import router as material_router
+import asyncio
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup: Start background tasks
+    loop = asyncio.get_event_loop()
+    
+    async def sync_loop():
+        while True:
+            await asyncio.sleep(60) # Heartbeat
+            try:
+                # Run sync in threadpool so it doesn't block async event loop
+                loop.run_in_executor(None, push_pending_syncs)
+                loop.run_in_executor(None, pull_supabase_updates)
+                loop.run_in_executor(None, prune_images)
+            except Exception as e:
+                print(f"Sync Loop Error: {e}")
+
+    task = asyncio.create_task(sync_loop())
+    yield
+    # Shutdown
+    task.cancel()
 
 from fastapi.middleware.cors import CORSMiddleware
 from app.auth_api import router as auth_router  # ✅ Corrected import path
 models.Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Mining Gate Automation")
+app = FastAPI(title="Mining Gate Automation", lifespan=lifespan)
 
 # ✅ 1. ADD CORS MIDDLEWARE (Required for React Login)
 app.add_middleware(
@@ -110,9 +133,11 @@ def register_vehicle_new(data: VehicleCreateBody, db: Session = Depends(get_db))
 
     return _vehicle_dict(v)
 
+from uuid import UUID
+
 # ── PUT /vehicles/{id} — update vehicle details ───────────────────────────────
 @app.put("/vehicles/{vehicle_id}")
-def update_vehicle(vehicle_id: int, data: VehicleUpdateBody, db: Session = Depends(get_db)):
+def update_vehicle(vehicle_id: UUID, data: VehicleUpdateBody, db: Session = Depends(get_db)):
     v = db.query(models.Vehicle).filter(models.Vehicle.vehicle_id == vehicle_id).first()
     if not v:
         raise HTTPException(status_code=404, detail="Vehicle not found")
@@ -120,15 +145,17 @@ def update_vehicle(vehicle_id: int, data: VehicleUpdateBody, db: Session = Depen
     if data.owner_name       is not None: v.owner_name       = data.owner_name
     if data.owner_mobile     is not None: v.owner_mobile     = data.owner_mobile
     if data.number_of_tyres  is not None: v.number_of_tyres  = data.number_of_tyres
+    v.sync_status = "PENDING"
     db.commit(); db.refresh(v)
     return _vehicle_dict(v)
 
 # ── DELETE /vehicles/{id} ─────────────────────────────────────────────────────
 @app.delete("/vehicles/{vehicle_id}")
-def delete_vehicle(vehicle_id: int, db: Session = Depends(get_db)):
+def delete_vehicle(vehicle_id: UUID, db: Session = Depends(get_db)):
     v = db.query(models.Vehicle).filter(models.Vehicle.vehicle_id == vehicle_id).first()
     if not v:
         raise HTTPException(status_code=404, detail="Vehicle not found")
+    v.sync_status_deleted = True # Ideally would delete remotely, for now just local delete
     db.delete(v); db.commit()
     return {"status": "deleted", "vehicle_id": vehicle_id}
 
@@ -228,7 +255,7 @@ def read_transactions(
 ############################# Dummy Weighbridge API //////////////
 @app.post("/weighbridge/record")
 def record_weight(
-    transaction_id: int,
+    transaction_id: UUID,
     mode: str,
     db: Session = Depends(get_db)
 ):
@@ -255,6 +282,7 @@ def record_weight(
                     detail="Entry weight not recorded yet"
             )
 
+    txn.sync_status = "PENDING"
     db.commit()
     db.refresh(txn)
 
@@ -422,11 +450,11 @@ class SlipDetails(BaseModel):
     rate_per_kg:       Optional[float] = None
     total_amount:      Optional[float] = None
     total_amount_final:Optional[float] = None
-    exit_material_id:  Optional[int]   = None
+    exit_material_id:  Optional[UUID]   = None
     lease_name:        Optional[str]   = "ramnath"
 
 @app.patch("/transactions/{transaction_id}/slip-details")
-def save_slip_details(transaction_id: int, data: SlipDetails, db: Session = Depends(get_db)):
+def save_slip_details(transaction_id: UUID, data: SlipDetails, db: Session = Depends(get_db)):
     txn = db.query(models.Transaction).filter(
         models.Transaction.transaction_id == transaction_id
     ).first()
@@ -453,12 +481,13 @@ def save_slip_details(transaction_id: int, data: SlipDetails, db: Session = Depe
     if data.royalty_rate      is not None: txn.royalty_rate = data.royalty_rate
     if data.royalty_amount    is not None: txn.royalty_amount = data.royalty_amount
 
+    txn.sync_status = "PENDING"
     db.commit()
     return {"status": "saved", "transaction_id": transaction_id}
 
 # ── SMS notify ────────────────────────────────────────────────────────────────
 class SMSRequest(BaseModel):
-    transaction_id: int
+    transaction_id: UUID
     mobile: Optional[str] = None
 
 @app.post("/notify/slip-whatsapp")
@@ -550,19 +579,21 @@ def create_user(data: UserCreateSchema, db: Session = Depends(get_db)):
     return {"status": "created", "id": user.id, "username": user.username}
 
 @app.delete("/users/{user_id}")
-def delete_user(user_id: int, db: Session = Depends(get_db)):
+def delete_user(user_id: UUID, db: Session = Depends(get_db)):
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    user.sync_status_deleted = True
     db.delete(user); db.commit()
     return {"status": "deleted"}
 
 @app.patch("/users/{user_id}/password")
-def reset_user_password(user_id: int, data: PasswordResetSchema, db: Session = Depends(get_db)):
+def reset_user_password(user_id: UUID, data: PasswordResetSchema, db: Session = Depends(get_db)):
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     user.password_hash = data.password
+    user.sync_status = "PENDING"
     db.commit()
     return {"status": "password updated"}
 

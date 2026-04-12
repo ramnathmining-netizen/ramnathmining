@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 
 interface Vehicle {
-  vehicle_id: number;
+  vehicle_id: string;
   plate_number: string;
   transporter_name?: string;
   owner_name?: string;
@@ -33,7 +33,7 @@ export default function FleetRegistration({ prefillPlate }: FleetRegistrationPro
   const [saving,   setSaving]   = useState(false);
   const [search,   setSearch]   = useState("");
   const [toast,    setToast]    = useState<{msg:string;ok:boolean}|null>(null);
-  const [editId,   setEditId]   = useState<number|null>(null);
+  const [editId,   setEditId]   = useState<string|null>(null);
   const [editForm, setEditForm] = useState({ transporter_name:"", owner_name:"", owner_mobile:"", number_of_tyres:"" });
 
   const startEdit = (v: Vehicle) => {
@@ -46,7 +46,7 @@ export default function FleetRegistration({ prefillPlate }: FleetRegistrationPro
     });
   };
 
-  const saveEdit = async (id: number) => {
+  const saveEdit = async (id: string) => {
     setSaving(true);
     try {
       const res = await fetch(`${API}/vehicles/${id}`, {
@@ -110,7 +110,7 @@ export default function FleetRegistration({ prefillPlate }: FleetRegistrationPro
     finally { setSaving(false); }
   };
 
-  const deleteVehicle = async (id: number, plate: string) => {
+  const deleteVehicle = async (id: string, plate: string) => {
     if (!confirm(`Remove vehicle "${plate}" from fleet?`)) return;
     try {
       await fetch(`${API}/vehicles/${id}`, {method:"DELETE"});

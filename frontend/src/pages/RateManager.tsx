@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 
 interface Material {
-  material_id: number;
+  material_id: string;
   material_name: string;
   rate_per_kg: number;
 }
 
 interface RoyaltyRate {
-  id: number;
-  material_id: number | null;
+  id: string;
+  material_id: string | null;
   tyre_count: number;
   rate_per_kg: number;
 }
@@ -23,7 +23,7 @@ export default function RateManager() {
   const [royaltyEdit, setRoyaltyEdit] = useState<{[key:string]: string}>({});
   const [royaltySaving, setRoyaltySaving] = useState<string|null>(null);
   const [loading,   setLoading]   = useState(true);
-  const [editId,    setEditId]    = useState<number|null>(null);
+  const [editId,    setEditId]    = useState<string|null>(null);
   const [editRate,  setEditRate]  = useState("");
   const [editName,  setEditName]  = useState("");
   const [newName,   setNewName]   = useState("");
@@ -46,7 +46,7 @@ export default function RateManager() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API}/material`);
+      const res = await fetch(`${API}/material`, { headers: { "ngrok-skip-browser-warning": "69420" } });
       const d = await res.json(); setMaterials(Array.isArray(d) ? d : []);
     } catch { showToast("Failed to load materials", false); }
     finally { setLoading(false); }
@@ -54,19 +54,19 @@ export default function RateManager() {
 
   const loadRoyaltyRates = async () => {
     try {
-      const res = await fetch(`${API}/material/royalty-rates`);
+      const res = await fetch(`${API}/material/royalty-rates`, { headers: { "ngrok-skip-browser-warning": "69420" } });
       const d = await res.json(); setRoyaltyRates(Array.isArray(d) ? d : []);
     } catch { showToast("Failed to load royalty rates", false); }
   };
 
   useEffect(() => { load(); loadRoyaltyRates(); }, []);
 
-  const getRoyaltyRate = (material_id: number, tyre_count: number) => {
+  const getRoyaltyRate = (material_id: string, tyre_count: number) => {
     const r = royaltyRates.find(r => r.material_id === material_id && r.tyre_count === tyre_count);
     return r ? r.rate_per_kg : null;
   };
 
-  const saveRoyaltyRate = async (material_id: number | null, tyre_count: number, value: string) => {
+  const saveRoyaltyRate = async (material_id: string | null, tyre_count: number, value: string) => {
     const key = `${material_id}_${tyre_count}`;
     if (!value.trim()) return;
     setRoyaltySaving(key);
@@ -90,7 +90,7 @@ export default function RateManager() {
     setEditRate(String(m.rate_per_kg));
   };
 
-  const saveEdit = async (id: number) => {
+  const saveEdit = async (id: string) => {
     setSaving(true);
     try {
       const res = await fetch(`${API}/material/${id}`, {
@@ -106,7 +106,7 @@ export default function RateManager() {
     finally { setSaving(false); }
   };
 
-  const deleteMat = async (id: number, name: string) => {
+  const deleteMat = async (id: string, name: string) => {
     if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
     try {
       await fetch(`${API}/material/${id}`, { method: "DELETE" });
@@ -121,7 +121,7 @@ export default function RateManager() {
     if (!newRoyaltyRateAmt) { showToast("Enter royalty rate per tonne", false); return; }
     setAddingRoyalty(true);
     try {
-      await saveRoyaltyRate(parseInt(newRoyaltyMat), parseInt(newRoyaltyTyres), newRoyaltyRateAmt);
+      await saveRoyaltyRate(newRoyaltyMat, parseInt(newRoyaltyTyres), newRoyaltyRateAmt);
       setNewRoyaltyMat("");
       setNewRoyaltyTyres("");
       setNewRoyaltyRateAmt("");
@@ -130,7 +130,7 @@ export default function RateManager() {
     }
   };
 
-  const deleteRoyaltyRate = async (id: number) => {
+  const deleteRoyaltyRate = async (id: string) => {
     if (!confirm(`Delete this royalty rate?`)) return;
     try {
       await fetch(`${API}/material/royalty-rates/${id}`, { method: "DELETE" });

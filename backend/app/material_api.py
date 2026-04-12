@@ -2,6 +2,7 @@ from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 import requests
+from uuid import UUID
 
 from app.database import get_db
 from app import models
@@ -18,7 +19,7 @@ CONFIDENCE_THRESHOLD = 0.50
 
 @router.post("/entry")
 def material_entry(
-    transaction_id: int,
+    transaction_id: UUID,
     file: UploadFile = File(...),
     db: Session = Depends(get_db)
 ):
@@ -92,7 +93,7 @@ def material_entry(
 
 @router.post("/exit")
 def material_exit(
-    transaction_id: int,
+    transaction_id: UUID,
     file: UploadFile = File(...),
     db: Session = Depends(get_db)
 ):
@@ -163,13 +164,13 @@ def material_exit(
 # ── Royalty Rates (material_id + tyre_count) ──────────────────────────────────
 
 class RoyaltyRateUpsert(BaseModel):
-    material_id:  int
+    material_id:  UUID
     tyre_count:   int
     royalty_rate: float
 
 class RoyaltyRateOut(BaseModel):
-    id: int
-    material_id: int | None = None
+    id: UUID
+    material_id: UUID | None = None
     tyre_count: int
     rate_per_kg: float
     class Config:
@@ -201,7 +202,7 @@ def upsert_royalty_rate(data: RoyaltyRateUpsert, db: Session = Depends(get_db)):
     return r
 
 @router.delete("/royalty-rates/{rate_id}")
-def delete_royalty_rate(rate_id: int, db: Session = Depends(get_db)):
+def delete_royalty_rate(rate_id: UUID, db: Session = Depends(get_db)):
     r = db.query(models.RoyaltyRate).filter(models.RoyaltyRate.id == rate_id).first()
     if not r:
         raise HTTPException(status_code=404, detail="Rate not found")
@@ -220,7 +221,7 @@ class MaterialUpdate(BaseModel):
     rate_per_kg: float | None = None
 
 class MaterialOut(BaseModel):
-    material_id: int
+    material_id: UUID
     material_name: str
     rate_per_kg: float
     class Config:
@@ -263,7 +264,7 @@ def add_material(data: MaterialCreate, db: Session = Depends(get_db)):
     return mat
 
 @router.put("/{material_id}", response_model=MaterialOut)
-def update_material(material_id: int, data: MaterialUpdate, db: Session = Depends(get_db)):
+def update_material(material_id: UUID, data: MaterialUpdate, db: Session = Depends(get_db)):
     mat = db.query(models.Material).filter(models.Material.material_id == material_id).first()
     if not mat:
         raise HTTPException(status_code=404, detail="Material not found")
@@ -276,7 +277,7 @@ def update_material(material_id: int, data: MaterialUpdate, db: Session = Depend
     return mat
 
 @router.delete("/{material_id}")
-def delete_material(material_id: int, db: Session = Depends(get_db)):
+def delete_material(material_id: UUID, db: Session = Depends(get_db)):
     mat = db.query(models.Material).filter(models.Material.material_id == material_id).first()
     if not mat:
         raise HTTPException(status_code=404, detail="Material not found")

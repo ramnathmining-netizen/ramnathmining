@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import EntryForm from "../components/EntryForm";
 import { supabase } from "../api/supabaseClient";
+import { fetchTransactions as apiFetchTransactions } from "../api/transactions";
 
 interface DashboardProps {
   setSlipData: (data: any) => void;
@@ -13,16 +14,23 @@ export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending,
   const [transactions, setTransactions] = useState<any[]>([]);
   const [unregPopup,   setUnregPopup]   = useState<{plate:string}|null>(null);
   const [pendingCount, setPendingCount] = useState<number>(0);
+  
+  const isHardwareEnabled = import.meta.env.VITE_HARDWARE_MODE === 'true';
 
   const fetchPendingCount = useCallback(async () => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/reports/pending`);
+      if (!isHardwareEnabled) {
+          const { count } = await supabase.from('transactions').select('*', { count: 'exact', head: true }).eq('payment_status', 'PENDING');
+          setPendingCount(count || 0);
+          return;
+      }
+      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/reports/pending`, { headers: { "ngrok-skip-browser-warning": "69420" } });
       if (res.ok) {
         const data = await res.json();
         setPendingCount(data.summary?.total_pending || 0);
       }
     } catch (e) {}
-  }, []);
+  }, [isHardwareEnabled]);
 
   useEffect(() => {
     fetchPendingCount();
@@ -32,9 +40,7 @@ export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending,
 
   const fetchTransactions = useCallback(async () => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`}/transactions`);
-      if (!res.ok) throw new Error("Backend Offline");
-      const data = await res.json();
+      const data = await apiFetchTransactions();
       setTransactions(data);
     } catch (error) {
       console.error("Error fetching transactions:", error);
@@ -49,11 +55,11 @@ export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending,
 
   useEffect(() => {
     // Admins and Operators do not get the live vehicle entry popup
-    if (userRole === "admin" || userRole === "operator") return;
+    if (userRole === "admin" || userRole === "operator" || !isHardwareEnabled) return;
 
     const checkInitial = async () => {
       try {
-        const res  = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/anpr/unregistered/latest`);
+        const res  = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/anpr/unregistered/latest`, { headers: { "ngrok-skip-browser-warning": "69420" } });
         const data = await res.json();
         if (data.status === "UNREGISTERED" && data.plate_number) {
           setUnregPopup({ plate: data.plate_number });
@@ -81,13 +87,14 @@ export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending,
     return () => {
       supabase.removeChannel(subscription);
     };
-  }, [userRole]);
+  }, [userRole, isHardwareEnabled]);
 
   const handleSkip = async (plate: string) => {
+    if (!isHardwareEnabled) return;
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`}/anpr/entry-skip`, {
+      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/anpr/entry-skip`, {
         method:  "POST",
-        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "69420" },
         body:    JSON.stringify({ plate_number: plate }),
       });
       if (res.ok) {

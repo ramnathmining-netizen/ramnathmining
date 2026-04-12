@@ -83,6 +83,8 @@ export default function App() {
           {/* ── ADMIN (Online) ── */}
           {is("dashboard")  && isAdmin    && <Dashboard setSlipData={setSlipData} userRole={role} onViewPending={() => setActivePage("pending")} />}
           {is("pending")    && isAdmin    && <PendingPayments />}
+          {is("manual")     && isAdmin    && <ManualEntry />}
+          {is("fleet")      && isAdmin    && <FleetRegistration prefillPlate={prefillPlate} />}
           {is("rates")      && isAdmin    && <RateManager />}
           {is("reports")    && isAdmin    && <Reports setSlipData={setSlipData} />}
           {is("history")    && isAdmin    && <History />}
