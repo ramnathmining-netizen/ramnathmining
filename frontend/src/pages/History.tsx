@@ -3,9 +3,14 @@
  * 
  * Look up any registered vehicle's full transaction history by plate number.
  * Uses: GET /vehicles/lookup/{plate} + GET /transactions (filtered client-side)
+ * 
+ * Dual Mode:
+ * - Localhost/127.0.0.1 → Backend API
+ * - Different Network → Supabase Direct
  */
 
 import { useState, useCallback } from "react";
+import { getVehicleByPlate, getTransactionsByPlate, getTransactionsByVehicleId } from "../api/supabaseQueries";
 
 const API = import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`;
 
@@ -15,6 +20,9 @@ export default function History() {
   const [trips, setTrips]                 = useState<any[]>([]);
   const [isLoading, setIsLoading]         = useState(false);
   const [error, setError]                 = useState<string | null>(null);
+
+  // Check if running on local hardware (backend) or web (Supabase)
+  const isHardwareEnabled = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
   const handleSearch = useCallback(async () => {
     const plate = searchPlate.trim().toUpperCase().replace(/\s|-/g, "");
@@ -26,33 +34,45 @@ export default function History() {
     setTrips([]);
 
     try {
-      // 1. Look up vehicle info
-      const vehicleRes = await fetch(`${API}/vehicles/lookup/${plate}`);
-      if (!vehicleRes.ok) {
-        if (vehicleRes.status === 404) throw new Error(`Plate "${plate}" not registered in fleet`);
-        throw new Error("Vehicle lookup failed");
+      if (!isHardwareEnabled) {
+        // ── SUPABASE MODE (Web UI on different network) ──
+        const vehicle = await getVehicleByPlate(plate);
+        if (!vehicle) throw new Error(`Plate "${plate}" not registered in fleet`);
+        setVehicleInfo(vehicle);
+
+        // Get transactions by vehicle_id for most accurate results
+        const vehicleTxns = await getTransactionsByVehicleId(vehicle.vehicle_id, 500);
+        setTrips(vehicleTxns);
+      } else {
+        // ── BACKEND API MODE (Local hardware) ──
+        // 1. Look up vehicle info
+        const vehicleRes = await fetch(`${API}/vehicles/lookup/${plate}`);
+        if (!vehicleRes.ok) {
+          if (vehicleRes.status === 404) throw new Error(`Plate "${plate}" not registered in fleet`);
+          throw new Error("Vehicle lookup failed");
+        }
+        const vehicle = await vehicleRes.json();
+        setVehicleInfo(vehicle);
+
+        // 2. Get all transactions and filter by vehicle_id client-side
+        const txnRes = await fetch(`${API}/transactions?limit=500`);
+        if (!txnRes.ok) throw new Error("Failed to fetch transactions");
+        const allTxns = await txnRes.json();
+
+        const vehicleTxns = allTxns.filter(
+          (t: any) =>
+            (t.plate_number && t.plate_number.replace(/\s|-/g,"").toUpperCase() === plate) ||
+            (t.vehicle_id   && t.vehicle_id === vehicle.vehicle_id)
+        );
+        setTrips(vehicleTxns);
       }
-      const vehicle = await vehicleRes.json();
-      setVehicleInfo(vehicle);
-
-      // 2. Get all transactions and filter by vehicle_id client-side
-      const txnRes = await fetch(`${API}/transactions?limit=500`);
-      if (!txnRes.ok) throw new Error("Failed to fetch transactions");
-      const allTxns = await txnRes.json();
-
-      const vehicleTxns = allTxns.filter(
-        (t: any) =>
-          (t.plate_number && t.plate_number.replace(/\s|-/g,"").toUpperCase() === plate) ||
-          (t.vehicle_id   && t.vehicle_id === vehicle.vehicle_id)
-      );
-      setTrips(vehicleTxns);
 
     } catch (e: any) {
       setError(e.message || "Search failed");
     } finally {
       setIsLoading(false);
     }
-  }, [searchPlate]);
+  }, [searchPlate, isHardwareEnabled]);
 
   // Summary stats
   const completedTrips  = trips.filter((t) => t.status === "COMPLETED");

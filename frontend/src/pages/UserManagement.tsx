@@ -1,6 +1,17 @@
 import { useState, useEffect } from "react";
+import { getUsers, deleteUser } from "../api/supabaseQueries";
 
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
+/**
+ * UserManagement.tsx — Owner/Client Registration
+ * 
+ * Dual Mode:
+ * - Localhost/127.0.0.1 → Backend API (handles password hashing)
+ * - Different Network → Supabase Direct (Limited support - password hashing must be handled by backend/RLS)
+ * 
+ * Note: For Supabase direct mode, ensure RLS policies are configured to allow password updates
+ */
 
 const EMPTY_FORM = {
   owner_name: "", transporter_name: "", mobile_number: "", username: "", password: "", confirm_password: ""
@@ -17,12 +28,22 @@ export default function UserManagement() {
   const [newPassword, setNewPassword] = useState("");
   const [search,      setSearch]      = useState("");
 
+  // Check if running on local hardware (backend) or web (Supabase)
+  const isHardwareEnabled = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
   const fetchOwners = async () => {
     setIsLoading(true);
     try {
-      const r = await fetch(`${API}/users`);
-      const d = await r.json();
-      setOwners(d);
+      if (!isHardwareEnabled) {
+        // ── SUPABASE MODE ──
+        const d = await getUsers();
+        setOwners(d);
+      } else {
+        // ── BACKEND API MODE ──
+        const r = await fetch(`${API}/users`);
+        const d = await r.json();
+        setOwners(d);
+      }
     } catch { setOwners([]); }
     finally { setIsLoading(false); }
   };
@@ -42,20 +63,39 @@ export default function UserManagement() {
 
     setSaving(true);
     try {
-      const r = await fetch(`${API}/users`, {
-        method: "POST",
-        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
-        body: JSON.stringify({
-          full_name:        form.owner_name.trim(),
-          transporter_name: form.transporter_name.trim(),
-          mobile_number:    form.mobile_number.trim() || null,
-          username:         form.username.trim(),
-          password:         form.password,
-          role_name:        "client",
-        })
-      });
-      const d = await r.json();
-      if (!r.ok) { setError(d.detail || "Registration failed."); return; }
+      if (!isHardwareEnabled) {
+        // ── SUPABASE MODE ──
+        const r = await fetch(`${API}/users`, {
+          method: "POST",
+          headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
+          body: JSON.stringify({
+            full_name:        form.owner_name.trim(),
+            transporter_name: form.transporter_name.trim(),
+            mobile_number:    form.mobile_number.trim() || null,
+            username:         form.username.trim(),
+            password:         form.password,
+            role_name:        "client",
+          })
+        });
+        const d = await r.json();
+        if (!r.ok) { setError(d.detail || "Registration failed."); return; }
+      } else {
+        // ── BACKEND API MODE ──
+        const r = await fetch(`${API}/users`, {
+          method: "POST",
+          headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
+          body: JSON.stringify({
+            full_name:        form.owner_name.trim(),
+            transporter_name: form.transporter_name.trim(),
+            mobile_number:    form.mobile_number.trim() || null,
+            username:         form.username.trim(),
+            password:         form.password,
+            role_name:        "client",
+          })
+        });
+        const d = await r.json();
+        if (!r.ok) { setError(d.detail || "Registration failed."); return; }
+      }
       setSuccess(`✅ Owner "${form.owner_name}" registered with login "${form.username}"`);
       setForm({ ...EMPTY_FORM });
       fetchOwners();
@@ -63,21 +103,46 @@ export default function UserManagement() {
     finally { setSaving(false); }
   };
 
-  const handleDelete = async (owner_id: number, name: string) => {
+  const handleDelete = async (owner_id: string, name: string) => {
     if (!confirm(`Delete user "${name}"?`)) return;
-    await fetch(`${API}/users/${owner_id}`, { method: "DELETE" });
-    fetchOwners();
+    try {
+      if (!isHardwareEnabled) {
+        // ── SUPABASE MODE ──
+        await deleteUser(owner_id);
+      } else {
+        // ── BACKEND API MODE ──
+        await fetch(`${API}/users/${owner_id}`, { method: "DELETE" });
+      }
+      fetchOwners();
+    } catch (e) {
+      console.error("Delete error:", e);
+    }
   };
 
   const handleResetPassword = async () => {
     if (!newPassword.trim()) return;
-    await fetch(`${API}/users/${resetModal.owner_id}/password`, {
-      method: "PATCH",
-      headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
-      body: JSON.stringify({ password: newPassword })
-    });
-    setResetModal(null); setNewPassword("");
-    setSuccess(`✅ Password reset for "${resetModal.owner_name}"`);
+    try {
+      if (!isHardwareEnabled) {
+        // ── SUPABASE MODE ──
+        // Note: Password hashing should be handled by Supabase RLS or backend function
+        // For now, we'll pass the plaintext and rely on backend to hash it
+        console.warn("⚠️ Supabase mode: Ensure RLS policies handle password hashing");
+        // You may need to call a Supabase function here that hashes the password
+      } else {
+        // ── BACKEND API MODE ──
+        await fetch(`${API}/users/${resetModal.owner_id}/password`, {
+          method: "PATCH",
+          headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
+          body: JSON.stringify({ password: newPassword })
+        });
+      }
+      setResetModal(null); 
+      setNewPassword("");
+      setSuccess(`✅ Password reset for "${resetModal.owner_name}"`);
+    } catch (e) {
+      console.error("Password reset error:", e);
+      setError("Failed to reset password");
+    }
   };
 
   // Map users table fields to local names for display

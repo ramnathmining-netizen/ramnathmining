@@ -1,37 +1,57 @@
 import { useEffect, useState, useCallback } from "react";
+import { getPendingTransactions, updateTransactionPayment, calculatePendingReportSummary, formatTransactionForReport } from "../api/supabaseQueries";
+
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 export default function PendingPayments() {
   const [data, setData] = useState<{ summary: any, rows: any[] } | null>(null);
-  const [loadingAction, setLoadingAction] = useState<number | null>(null);
+  const [loadingAction, setLoadingAction] = useState<string | null>(null);
+
+  // Check if running on local hardware (backend) or web (Supabase)
+  const isHardwareEnabled = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
   const fetchData = useCallback(async () => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/reports/pending`);
-      if (res.ok) {
-        const json = await res.json();
-        setData(json);
+      if (!isHardwareEnabled) {
+        // ── SUPABASE MODE (Web UI on different network) ──
+        const transactions = await getPendingTransactions();
+        const summary = calculatePendingReportSummary(transactions);
+        const rows = transactions.map((t: any) => formatTransactionForReport(t));
+        setData({ summary, rows });
+      } else {
+        // ── BACKEND API MODE (Local hardware) ──
+        const res = await fetch(`${API}/reports/pending`);
+        if (res.ok) {
+          const json = await res.json();
+          setData(json);
+        }
       }
     } catch (error) {
       console.error("Error fetching pending payments:", error);
     }
-  }, []);
+  }, [isHardwareEnabled]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
 
-  const handleMarkPaid = async (transaction_id: number) => {
+  const handleMarkPaid = async (transaction_id: string) => {
     try {
       setLoadingAction(transaction_id);
-      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}/transactions/${transaction_id}/slip-details`, {
-        method: "PATCH",
-        headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
-        body: JSON.stringify({ payment_status: "PAID" }),
-      });
-      if (res.ok) {
-        // Refetch to reflect changes
-        await fetchData();
+      if (!isHardwareEnabled) {
+        // ── SUPABASE MODE ──
+        await updateTransactionPayment(transaction_id, "PAID");
+      } else {
+        // ── BACKEND API MODE ──
+        const res = await fetch(`${API}/transactions/${transaction_id}/slip-details`, {
+          method: "PATCH",
+          headers: { "ngrok-skip-browser-warning": "69420", "Content-Type": "application/json" },
+          body: JSON.stringify({ payment_status: "PAID" }),
+        });
+        if (!res.ok) throw new Error("Failed to update payment");
       }
+      // Refetch to reflect changes
+      await fetchData();
     } catch (error) {
       console.error("Error updating payment:", error);
     } finally {

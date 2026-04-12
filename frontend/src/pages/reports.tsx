@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-
+import { getTransactionsInDateRange, getTransporters, calculateDailyReportSummary, calculateTransporterReportSummary, calculatePendingReportSummary, formatTransactionForReport } from "../api/supabaseQueries";
 
 const API = import.meta.env.VITE_API_URL || `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"}`;
 
@@ -99,6 +99,9 @@ export default function Reports({ transporterFilter, setSlipData }: { transporte
   const fromRef = useRef<HTMLInputElement>(null);
   const toRef   = useRef<HTMLInputElement>(null);
 
+  // Check if running on local hardware (backend) or web (Supabase)
+  const isHardwareEnabled = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
   // Change password state (client only)
   const [showPwForm,  setShowPwForm]  = useState(false);
   const [oldPw,       setOldPw]       = useState("");
@@ -136,15 +139,26 @@ export default function Reports({ transporterFilter, setSlipData }: { transporte
       return;
     }
     if (reportView === "transporter") {
-      fetch(`${API}/reports/transporters`)
-        .then(r => r.json())
-        .then(d => {
-          setTransporters(d.transporters || []);
-          if (d.transporters?.length > 0) setSelectedTransporter(d.transporters[0]);
-        })
-        .catch(console.error);
+      if (!isHardwareEnabled) {
+        // ── SUPABASE MODE ──
+        getTransporters()
+          .then(d => {
+            setTransporters(Array.isArray(d) ? d : []);
+            if (d?.length > 0) setSelectedTransporter(d[0]);
+          })
+          .catch(console.error);
+      } else {
+        // ── BACKEND API MODE ──
+        fetch(`${API}/reports/transporters`)
+          .then(r => r.json())
+          .then(d => {
+            setTransporters(d.transporters || []);
+            if (d.transporters?.length > 0) setSelectedTransporter(d.transporters[0]);
+          })
+          .catch(console.error);
+      }
     }
-  }, [reportView, transporterFilter]);
+  }, [reportView, transporterFilter, isHardwareEnabled]);
 
   // CLIENT: auto-default to transporter tab and lock daily/pending to their data
   useEffect(() => {
@@ -153,19 +167,47 @@ export default function Reports({ transporterFilter, setSlipData }: { transporte
 
   const handleRunQuery = async () => {
     if (reportView === "transporter" && !selectedTransporter) return;
-    setIsLoading(true); setData(null);
+    setIsLoading(true); 
+    setData(null);
     try {
-      let url = "";
-      if (reportView === "daily") {
-        url = `${API}/reports/daily?from_date=${fromDate}&to_date=${toDate}${transporterFilter ? "&transporter_name=" + encodeURIComponent(transporterFilter) : ""}`;
-      } else if (reportView === "transporter") {
-        url = `${API}/reports/transporter?transporter_name=${encodeURIComponent(selectedTransporter)}&from_date=${fromDate}&to_date=${toDate}`;
-      } else if (reportView === "pending") {
-        url = `${API}/reports/pending?from_date=${fromDate}&to_date=${toDate}${transporterFilter ? "&transporter_name=" + encodeURIComponent(transporterFilter) : ""}`;
+      if (!isHardwareEnabled) {
+        // ── SUPABASE MODE ──
+        const transactions = await getTransactionsInDateRange(
+          fromDate, 
+          toDate, 
+          reportView === "transporter" ? selectedTransporter : (reportView === "daily" || reportView === "pending" ? transporterFilter : undefined)
+        );
+
+        let summary: any, rows: any[];
+
+        if (reportView === "daily") {
+          summary = calculateDailyReportSummary(transactions);
+          rows = transactions.map((t) => formatTransactionForReport(t));
+        } else if (reportView === "transporter") {
+          summary = calculateTransporterReportSummary(transactions, selectedTransporter);
+          rows = transactions.map((t) => formatTransactionForReport(t));
+        } else if (reportView === "pending") {
+          // For pending, filter only PENDING transactions
+          const pendingTxns = transactions.filter(t => t.payment_status === "PENDING");
+          summary = calculatePendingReportSummary(pendingTxns);
+          rows = pendingTxns.map((t) => formatTransactionForReport(t));
+        }
+
+        setData({ summary, rows });
+      } else {
+        // ── BACKEND API MODE ──
+        let url = "";
+        if (reportView === "daily") {
+          url = `${API}/reports/daily?from_date=${fromDate}&to_date=${toDate}${transporterFilter ? "&transporter_name=" + encodeURIComponent(transporterFilter) : ""}`;
+        } else if (reportView === "transporter") {
+          url = `${API}/reports/transporter?transporter_name=${encodeURIComponent(selectedTransporter)}&from_date=${fromDate}&to_date=${toDate}`;
+        } else if (reportView === "pending") {
+          url = `${API}/reports/pending?from_date=${fromDate}&to_date=${toDate}${transporterFilter ? "&transporter_name=" + encodeURIComponent(transporterFilter) : ""}`;
+        }
+        const res  = await fetch(url);
+        const json = await res.json();
+        setData(json);
       }
-      const res  = await fetch(url);
-      const json = await res.json();
-      setData(json);
     } catch (e) {
       console.error("Report error:", e);
     } finally {
