@@ -1,7 +1,7 @@
 import { supabase } from "./supabaseClient";
 
 export async function fetchTransactions() {
-  const isHardwareEnabled = import.meta.env.VITE_HARDWARE_MODE === 'true';
+  const isHardwareEnabled = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
   if (!isHardwareEnabled) {
       // Fetch directly from Supabase for the Web UI

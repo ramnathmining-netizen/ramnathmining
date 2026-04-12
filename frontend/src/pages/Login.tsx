@@ -17,7 +17,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     setError("");
     setIsLoading(true);
     try {
-      const isHardwareEnabled = import.meta.env.VITE_HARDWARE_MODE === 'true';
+  const isHardwareEnabled = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
       if (!isHardwareEnabled) {
         // Serverless (Vercel) Mode - Query Supabase directly

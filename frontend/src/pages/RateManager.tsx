@@ -44,7 +44,7 @@ export default function RateManager() {
     setTimeout(() => setToast(null), 3000);
   };
 
-  const isHardwareEnabled = import.meta.env.VITE_HARDWARE_MODE === 'true';
+  const isHardwareEnabled = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
   const load = async () => {
     setLoading(true);

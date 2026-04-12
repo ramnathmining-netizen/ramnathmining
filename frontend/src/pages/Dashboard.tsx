@@ -15,7 +15,7 @@ export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending,
   const [unregPopup,   setUnregPopup]   = useState<{plate:string}|null>(null);
   const [pendingCount, setPendingCount] = useState<number>(0);
   
-  const isHardwareEnabled = import.meta.env.VITE_HARDWARE_MODE === 'true';
+  const isHardwareEnabled = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
   const fetchPendingCount = useCallback(async () => {
     try {
