@@ -205,6 +205,7 @@ export default function Reports({ transporterFilter, setSlipData }: { transporte
           url = `${API}/reports/pending?from_date=${fromDate}&to_date=${toDate}${transporterFilter ? "&transporter_name=" + encodeURIComponent(transporterFilter) : ""}`;
         }
         const res  = await fetch(url);
+        if (!res.ok) throw new Error(`API Error: ${res.status} ${res.statusText}`);
         const json = await res.json();
         setData(json);
       }

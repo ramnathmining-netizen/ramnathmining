@@ -97,9 +97,7 @@ export default function Dashboard({ setSlipData, onRegisterPlate, onViewPending,
         headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "69420" },
         body:    JSON.stringify({ plate_number: plate }),
       });
-      if (res.ok) {
-        const data = await res.json();
-      }
+      if (!res.ok) throw new Error("Failed to skip entry");
       fetchTransactions();
     } catch (e) {
       console.error("Skip error:", e);
